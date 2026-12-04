@@ -27,9 +27,9 @@ const TEAL = COLORS.gold;
 
 // Bronze/amber palette — applied here (not the orphaned ArchiveBrowsePage.jsx)
 // because this is the page the "Archive" nav link actually opens.
-const ARCHIVE_BG = "#4A2A0A";
-const ARCHIVE_SURFACE = "#6B4419";
-const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, #6B4419 22%, #B8792E 38%, var(--c-accent) 46%, #B8792E 54%, #6B4419 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
+const ARCHIVE_BG = "var(--c-arch-bg)";
+const ARCHIVE_SURFACE = "var(--c-arch-surface)";
+const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, var(--c-arch-surface) 22%, var(--c-arch-mid) 38%, var(--c-accent) 46%, var(--c-arch-mid) 54%, var(--c-arch-surface) 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
 
 const THEMES = {
   dark: {

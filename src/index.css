@@ -52,6 +52,17 @@
   /* status — used sparingly, for LIVE and similar */
   --c-status:          #2DE2C4;   /* (Aqua Glow)                             */
 
+  /* Heritage / Archive sub-theme. This section always had its own palette
+     (an aged sepia-bronze, for archival footage). It now follows the main
+     one, but keeps its own variables so it can be pulled apart again
+     later without touching any component. */
+  --c-arch-bg:         #0A0C0A;
+  --c-arch-bg-rgb:     10,12,10;
+  --c-arch-surface:    #141A16;
+  --c-arch-mid:        #1C2420;
+  --c-arch-glow-rgb:   28,36,32;
+  --c-arch-glow2-rgb:  200,255,77;
+
   --c-font: 'Archivo', 'Anek Bangla', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -82,6 +93,14 @@
   --c-text-rgb:        245,235,221;
 
   --c-status:          #6FCF97;
+
+  /* Heritage / Archive — the original sepia-bronze, exactly as it was. */
+  --c-arch-bg:         #4A2A0A;
+  --c-arch-bg-rgb:     74,42,10;
+  --c-arch-surface:    #6B4419;
+  --c-arch-mid:        #B8792E;
+  --c-arch-glow-rgb:   184,121,46;
+  --c-arch-glow2-rgb:  212,162,68;
 
   --c-font: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
 }
