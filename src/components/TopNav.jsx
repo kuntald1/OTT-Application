@@ -784,9 +784,12 @@ function LoginModal({ onClose }) {
         />
       )}
       {/* Translucent, so the backdrop video in src/assets/LoginVideo/ shows
-          through. Raise the opacity to quiet a bright clip; make it solid
+          through. THIS NUMBER IS THE DIAL: 0.4 lets the curtain read as red,
+          0.72 (the old value) mutes it to a dark maroon, 0.3 is brighter
+          still. The login card has its own opaque background, so the text
+          stays readable whatever this is set to. Make it solid
           (COLORS.black) to hide the video entirely. */}
-      <div className="fixed inset-0" style={{ background: "rgba(var(--c-panel-deep-rgb),0.72)" }} />
+      <div className="fixed inset-0" style={{ background: "rgba(var(--c-panel-deep-rgb),0.4)" }} />
 
       <div className="relative z-10 flex min-h-full items-center justify-center p-4">
       <div
