@@ -43,7 +43,7 @@ function FilterPill({ active, onClick, children }) {
       className="rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
       style={{
         borderColor: active ? COLORS.gold : "rgba(255,255,255,0.15)",
-        background: active ? "rgba(var(--c-accent-rgb),0.14)" : "transparent",
+        background: active ? "rgba(212,175,55,0.14)" : "transparent",
         color: active ? COLORS.gold : "rgba(255,255,255,0.7)",
       }}
     >
@@ -125,10 +125,10 @@ export default function CategoryPage({ initialCategory, onNavigate }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className={`px-6 pb-12 pt-24 sm:px-10 sm:pt-28`}>
         <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>Browse by Category</h1>
-        <p className="mb-6 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+        <p className="mb-6 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
           Every published title, filterable by category.
         </p>
 
@@ -162,13 +162,13 @@ export default function CategoryPage({ initialCategory, onNavigate }) {
           </aside>
 
           <div className="min-w-0 flex-1">
-            <p className="mb-5 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+            <p className="mb-5 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
               {loading ? "Loading…" : `${filtered.length} result${filtered.length === 1 ? "" : "s"}`}
             </p>
 
             {!loading && filtered.length === 0 ? (
               <div className="rounded-2xl p-10 text-center" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
-                <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>No videos match this category yet.</p>
+                <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>No videos match this category yet.</p>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
@@ -182,7 +182,7 @@ export default function CategoryPage({ initialCategory, onNavigate }) {
                     </div>
                     <div className="mt-2">
                       <p className="truncate text-sm font-medium" style={{ color: COLORS.cream }}>{card.title}</p>
-                      <p className="truncate text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+                      <p className="truncate text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
                         {[card.releaseYear, card.durationLabel].filter(Boolean).join(" · ")}
                       </p>
                     </div>

@@ -67,7 +67,7 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
   if (loading) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
+        <p style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
   if (notFound || !video) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex flex-col items-center justify-center gap-3 px-6 pt-24">
-        <p style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Video not found.</p>
+        <p style={{ color: "rgba(245,235,221,0.7)" }}>Video not found.</p>
         <button onClick={onBack} className="text-sm font-medium hover:opacity-80" style={{ color: COLORS.gold }}>Go back</button>
       </div>
     );
@@ -112,9 +112,9 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       {/* Hero / poster area */}
-      <div className="relative w-full" style={{ aspectRatio: "16/7", background: "linear-gradient(135deg, rgba(var(--c-accent-rgb),0.15), rgba(0,0,0,0.6))" }}>
+      <div className="relative w-full" style={{ aspectRatio: "16/7", background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(0,0,0,0.6))" }}>
         {playing && canAttemptPlay ? (
           <iframe
             src={video.embed_url}
@@ -128,7 +128,7 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
             {(video.poster_image_url || video.thumbnail_url) && (
               <img src={video.poster_image_url || video.thumbnail_url} alt={video.title} className="h-full w-full object-cover" style={{ opacity: 0.55 }} />
             )}
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(var(--c-panel-deep-rgb),1), rgba(var(--c-panel-deep-rgb),0.2))" }} />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,1,4,1), rgba(10,1,4,0.2))" }} />
           </>
         )}
 
@@ -156,16 +156,16 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
         {/* Play action / access state */}
         <div className="mb-6">
           {!video.has_file ? (
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>This video is still processing — check back soon.</p>
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>This video is still processing — check back soon.</p>
           ) : isPayPerVideo ? (
-            <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}>
+            <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.2)" }}>
               <IndianRupee className="h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
-              <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
+              <p className="text-sm" style={{ color: "rgba(245,235,221,0.7)" }}>
                 Pay-Per-Video — ₹{video.pricing?.price_inr} / ${video.pricing?.price_usd}. Purchase flow coming soon.
               </p>
             </div>
           ) : !isLoggedIn ? (
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Log in to watch this video.</p>
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Log in to watch this video.</p>
           ) : !playing ? (
             <button
               onClick={handlePlayClick}
@@ -183,29 +183,29 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
 
         {/* Meta row */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{video.release_year}</span>
-          <span className="rounded border px-1.5 py-0.5 text-xs font-medium" style={{ borderColor: "rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}>{ageRatingLabel(video.age_rating)}</span>
+          <span className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>{video.release_year}</span>
+          <span className="rounded border px-1.5 py-0.5 text-xs font-medium" style={{ borderColor: "rgba(212,175,55,0.4)", color: COLORS.gold }}>{ageRatingLabel(video.age_rating)}</span>
           {video.categories.map((cat) => (
-            <span key={cat} className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ background: "rgba(var(--c-accent-rgb),0.1)", color: COLORS.gold }}>{cat}</span>
+            <span key={cat} className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ background: "rgba(212,175,55,0.1)", color: COLORS.gold }}>{cat}</span>
           ))}
-          <span className="flex items-center gap-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+          <span className="flex items-center gap-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
             {video.has_ads ? <Megaphone className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />} {video.has_ads ? "Ad Present" : "Ad Free"}
           </span>
         </div>
 
         {video.description && (
-          <p className="mb-6 max-w-2xl whitespace-pre-line text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>{video.description}</p>
+          <p className="mb-6 max-w-2xl whitespace-pre-line text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.75)" }}>{video.description}</p>
         )}
 
         {video.languages.length > 0 && (
-          <p className="mb-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
-            <span style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>Available in:</span> {video.languages.join(", ")}
+          <p className="mb-2 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+            <span style={{ color: "rgba(245,235,221,0.6)" }}>Available in:</span> {video.languages.join(", ")}
           </p>
         )}
 
         {video.uploaded_by_user_id && (
-          <p className="mb-6 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
-            <span style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>Studio:</span>{" "}
+          <p className="mb-6 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+            <span style={{ color: "rgba(245,235,221,0.6)" }}>Studio:</span>{" "}
             <button
               type="button"
               onClick={() => onNavigate?.("videosByStudio", { section: video.section, uploadedBy: video.uploaded_by_user_id, studioName: video.uploaded_by_name })}
@@ -220,7 +220,7 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
         <div className="grid gap-8 sm:grid-cols-2">
           {video.cast.length > 0 && (
             <div>
-              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
                 <Users className="h-3.5 w-3.5" /> Cast
               </h3>
               <div className="flex flex-col gap-1.5">
@@ -231,7 +231,7 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
                     className="w-fit text-left text-sm font-medium hover:underline"
                     style={{ color: COLORS.gold }}
                   >
-                    {c.person.name}{c.character_role ? <span style={{ color: "rgba(var(--c-text-rgb),0.5)" }}> as {c.character_role}</span> : null}
+                    {c.person.name}{c.character_role ? <span style={{ color: "rgba(245,235,221,0.5)" }}> as {c.character_role}</span> : null}
                   </button>
                 ))}
               </div>
@@ -239,13 +239,13 @@ export default function VideoDetailPage({ videoId, onBack, onViewPerson, onNavig
           )}
           {video.crew.length > 0 && (
             <div>
-              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
                 <Film className="h-3.5 w-3.5" /> Crew
               </h3>
               <div className="flex flex-col gap-1.5">
                 {video.crew.map((c) => (
-                  <div key={c.id} className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>
-                    <span style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{c.role}: </span>
+                  <div key={c.id} className="text-sm" style={{ color: "rgba(245,235,221,0.75)" }}>
+                    <span style={{ color: "rgba(245,235,221,0.5)" }}>{c.role}: </span>
                     <button onClick={() => onViewPerson && onViewPerson(c.person.id)} className="font-medium hover:underline" style={{ color: COLORS.gold }}>
                       {c.person.name}
                     </button>

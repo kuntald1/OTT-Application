@@ -43,7 +43,7 @@ export default function TheaterHero() {
     <section
       className={`relative w-full overflow-hidden font-[Geist,system-ui,sans-serif] ${HERO_HEIGHT_CLASS}`}
       style={{
-        boxShadow: "0 24px 60px -16px rgba(0,0,0,0.75), 0 0 40px -6px rgba(var(--c-accent-rgb),0.18)",
+        boxShadow: "0 24px 60px -16px rgba(0,0,0,0.75), 0 0 40px -6px rgba(212,175,55,0.18)",
       }}
     >
       {/* Left/right edge darkening, Hotstar-hero style — a smooth
@@ -75,7 +75,7 @@ export default function TheaterHero() {
       <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/10 to-black/75" />
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: `radial-gradient(ellipse at 15% 100%, rgba(var(--c-brand-rgb),0.33) 0%, transparent 45%), radial-gradient(ellipse at 100% 0%, rgba(var(--c-brand-rgb),0.25) 0%, transparent 40%)` }}
+        style={{ background: `radial-gradient(ellipse at 15% 100%, ${COLORS.burgundy}55 0%, transparent 45%), radial-gradient(ellipse at 100% 0%, ${COLORS.burgundy}40 0%, transparent 40%)` }}
       />
       <div
         className="pointer-events-none absolute inset-0"
@@ -97,7 +97,7 @@ export default function TheaterHero() {
           {slide.synopsis && (
             <p
               key={`${slide.id}-desc`}
-              className="max-w-xs animate-[fadeIn_0.5s_ease] text-sm font-medium leading-relaxed text-[var(--c-text)]/85 sm:text-base md:max-w-sm"
+              className="max-w-xs animate-[fadeIn_0.5s_ease] text-sm font-medium leading-relaxed text-[#F5EBDD]/85 sm:text-base md:max-w-sm"
             >
               {slide.synopsis}
             </p>
@@ -117,7 +117,7 @@ export default function TheaterHero() {
                   className="flex shrink-0 flex-col items-center gap-2"
                 >
                   <span
-                    className="h-1 w-1 rounded-full bg-[var(--c-accent)] transition-opacity duration-300"
+                    className="h-1 w-1 rounded-full bg-[#D4AF37] transition-opacity duration-300"
                     style={{ opacity: i === active ? 1 : 0 }}
                   />
                   <span className="block h-10 w-10 overflow-hidden rounded-full border border-white/25 sm:h-14 sm:w-14">

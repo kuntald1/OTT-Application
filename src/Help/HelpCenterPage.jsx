@@ -20,7 +20,7 @@ export default function HelpCenterPage({ onBack }) {
   const [tab, setTab] = useState("message");
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className="mx-auto max-w-2xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -31,7 +31,7 @@ export default function HelpCenterPage({ onBack }) {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
         <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>Help Center</h1>
-        <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+        <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
           Send a message, call us, or raise a complaint — we'll track it with a ticket number.
         </p>
 
@@ -45,7 +45,7 @@ export default function HelpCenterPage({ onBack }) {
                 type="button"
                 onClick={() => setTab(t.id)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition-colors"
-                style={active ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR } : { color: "rgba(var(--c-text-rgb),0.7)" }}
+                style={active ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR } : { color: "rgba(245,235,221,0.7)" }}
               >
                 <Icon className="h-4 w-4" /> {t.label}
               </button>
@@ -72,7 +72,7 @@ function Card({ children }) {
 function Field({ label, children }) {
   return (
     <div className="mb-4">
-      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{label}</label>
+      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>{label}</label>
       {children}
     </div>
   );
@@ -81,8 +81,8 @@ function Field({ label, children }) {
 const inputStyle = {
   width: "100%",
   borderRadius: 10,
-  border: "1px solid rgba(var(--c-text-rgb),0.15)",
-  background: "rgba(var(--c-text-rgb),0.05)",
+  border: "1px solid rgba(245,235,221,0.15)",
+  background: "rgba(245,235,221,0.05)",
   color: COLORS.cream,
   padding: "10px 14px",
   fontSize: 14,
@@ -99,7 +99,7 @@ function ImagePicker({ imageFile, setImageFile }) {
     <Field label="Attach a screenshot (optional)">
       {previewUrl ? (
         <div className="flex items-center gap-3">
-          <img src={previewUrl} alt="" className="h-16 w-16 rounded-lg object-cover" style={{ border: "1px solid rgba(var(--c-text-rgb),0.15)" }} />
+          <img src={previewUrl} alt="" className="h-16 w-16 rounded-lg object-cover" style={{ border: "1px solid rgba(245,235,221,0.15)" }} />
           <button
             type="button"
             onClick={() => setImageFile(null)}
@@ -112,7 +112,7 @@ function ImagePicker({ imageFile, setImageFile }) {
       ) : (
         <label
           className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium hover:opacity-80"
-          style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.7)" }}
+          style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.7)" }}
         >
           <ImagePlus className="h-4 w-4" /> Choose image
           <input
@@ -158,7 +158,7 @@ function MessageTab() {
         <div className="flex flex-col items-center gap-3 py-6 text-center">
           <CheckCircle2 className="h-10 w-10" style={{ color: COLORS.gold }} />
           <p className="text-base font-semibold" style={{ color: COLORS.cream }}>Message sent</p>
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>We'll get back to you by email within 24 hours.</p>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>We'll get back to you by email within 24 hours.</p>
           <button type="button" onClick={() => { setSent(false); setMessage(""); setImageFile(null); }} className="mt-2 text-sm font-medium hover:opacity-80" style={{ color: COLORS.gold }}>
             Send another message
           </button>
@@ -193,11 +193,11 @@ function CallTab() {
   return (
     <Card>
       <div className="flex flex-col items-center gap-3 py-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "rgba(var(--c-accent-rgb),0.12)" }}>
+        <div className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "rgba(212,175,55,0.12)" }}>
           <Phone className="h-6 w-6" style={{ color: COLORS.gold }} />
         </div>
         <p className="text-base font-semibold" style={{ color: COLORS.cream }}>+91 33 4000 1234</p>
-        <p className="max-w-xs text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+        <p className="max-w-xs text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
           Mon–Sat, 10:00 AM – 7:00 PM IST
         </p>
         <a
@@ -247,9 +247,9 @@ function ComplainTab() {
     <div className="flex flex-col gap-6">
       <Card>
         {lastTicket && (
-          <div className="mb-5 rounded-xl p-4" style={{ background: "rgba(var(--c-accent-rgb),0.1)", border: `1px solid rgba(var(--c-accent-rgb),0.3)` }}>
+          <div className="mb-5 rounded-xl p-4" style={{ background: "rgba(212,175,55,0.1)", border: `1px solid rgba(212,175,55,0.3)` }}>
             <p className="text-sm font-semibold" style={{ color: COLORS.gold }}>Ticket {lastTicket.id} created</p>
-            <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>We'll update the status here as it's handled.</p>
+            <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.6)" }}>We'll update the status here as it's handled.</p>
           </div>
         )}
         <Field label="Subject">
@@ -285,9 +285,9 @@ function ComplainTab() {
                     {t.status}
                   </span>
                 </div>
-                <p className="mt-1.5 text-sm font-medium" style={{ color: "rgba(var(--c-text-rgb),0.85)" }}>{t.subject}</p>
-                <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>{t.description}</p>
-                <p className="mt-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>Filed {t.date}</p>
+                <p className="mt-1.5 text-sm font-medium" style={{ color: "rgba(245,235,221,0.85)" }}>{t.subject}</p>
+                <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>{t.description}</p>
+                <p className="mt-2 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>Filed {t.date}</p>
               </div>
             ))}
           </div>

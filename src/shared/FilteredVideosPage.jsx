@@ -40,13 +40,13 @@ export default function FilteredVideosPage({ section, language, uploadedBy, stud
   const isStudioView = Boolean(uploadedBy);
 
   return (
-    <div style={{ background: COLORS.black, minHeight: "100vh", fontFamily: "var(--c-font)" }}>
+    <div style={{ background: COLORS.black, minHeight: "100vh", fontFamily: "'Geist', -apple-system, sans-serif" }}>
       <main className="px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
           onClick={onBack}
           className="mb-6 flex items-center gap-2 text-sm font-medium hover:opacity-80"
-          style={{ color: "rgba(var(--c-text-rgb),0.6)" }}
+          style={{ color: "rgba(245,235,221,0.6)" }}
         >
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
@@ -72,14 +72,14 @@ export default function FilteredVideosPage({ section, language, uploadedBy, stud
                       <p className="mb-1.5 text-sm font-semibold uppercase tracking-wide" style={{ color: COLORS.gold }}>{s.title}</p>
                       <div
                         className="text-sm leading-relaxed sm:text-[15px]"
-                        style={{ color: "rgba(var(--c-text-rgb),0.8)" }}
+                        style={{ color: "rgba(245,235,221,0.8)" }}
                         dangerouslySetInnerHTML={{ __html: s.content_html }}
                       />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>No About page yet.</p>
+                <p className="text-sm" style={{ color: "rgba(245,235,221,0.4)" }}>No About page yet.</p>
               )}
             </div>
           </div>
@@ -89,11 +89,11 @@ export default function FilteredVideosPage({ section, language, uploadedBy, stud
 
         {/* ---------------- Video grid ---------------- */}
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
         ) : videos.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <Clapperboard className="h-8 w-8" style={{ color: "rgba(var(--c-text-rgb),0.25)" }} />
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No videos found.</p>
+            <Clapperboard className="h-8 w-8" style={{ color: "rgba(245,235,221,0.25)" }} />
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No videos found.</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -114,7 +114,7 @@ export default function FilteredVideosPage({ section, language, uploadedBy, stud
                   <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: "linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.55) 100%)" }} />
                 </div>
                 <p className="truncate text-sm font-medium" style={{ color: COLORS.cream }}>{v.title}</p>
-                <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{v.release_year}</p>
+                <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>{v.release_year}</p>
               </button>
             ))}
           </div>

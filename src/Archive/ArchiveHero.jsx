@@ -16,8 +16,8 @@ import { fetchArchiveHeroSlides } from "../api";
 // ---------------------------------------------------------------------------
 
 const SLIDE_INTERVAL_MS = 5000;
-const ARCHIVE_BG = "var(--c-arch-bg)";
-const ARCHIVE_GOLD = "var(--c-accent)";
+const ARCHIVE_BG = "#4A2A0A";
+const ARCHIVE_GOLD = "#D4A244";
 
 export default function ArchiveHero() {
   const [slides, setSlides] = useState([]);
@@ -60,10 +60,10 @@ export default function ArchiveHero() {
         />
       ))}
 
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(var(--c-arch-bg-rgb),0.45) 0%, rgba(var(--c-arch-bg-rgb),0.15) 30%, rgba(var(--c-arch-bg-rgb),0.7) 100%)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(74,42,10,0.45) 0%, rgba(74,42,10,0.15) 30%, rgba(74,42,10,0.7) 100%)" }} />
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(ellipse at 15% 100%, rgba(var(--c-arch-glow-rgb),0.44) 0%, transparent 50%), radial-gradient(ellipse at 100% 0%, rgba(var(--c-arch-glow2-rgb),0.38) 0%, transparent 45%)" }}
+        style={{ background: "radial-gradient(ellipse at 15% 100%, #B8792E70 0%, transparent 50%), radial-gradient(ellipse at 100% 0%, #D4A24460 0%, transparent 45%)" }}
       />
       <div
         className="pointer-events-none absolute inset-0"
@@ -79,13 +79,13 @@ export default function ArchiveHero() {
               {slide.eyebrow}
             </p>
           )}
-          <h2 key={`${slide.id}-title`} className="max-w-md animate-[fadeIn_0.5s_ease] text-2xl font-semibold leading-tight sm:text-3xl" style={{ color: "var(--c-text)" }}>
+          <h2 key={`${slide.id}-title`} className="max-w-md animate-[fadeIn_0.5s_ease] text-2xl font-semibold leading-tight sm:text-3xl" style={{ color: "#F5EBDD" }}>
             {slide.headline}
           </h2>
           {slide.subtext && (
             <p
               key={`${slide.id}-desc`}
-              className="max-w-xs animate-[fadeIn_0.5s_ease] text-sm font-medium leading-relaxed text-[var(--c-text)]/85 sm:text-base md:max-w-sm"
+              className="max-w-xs animate-[fadeIn_0.5s_ease] text-sm font-medium leading-relaxed text-[#F5EBDD]/85 sm:text-base md:max-w-sm"
             >
               {slide.subtext}
             </p>

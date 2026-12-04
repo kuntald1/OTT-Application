@@ -15,8 +15,8 @@ import { AGE_RATINGS, AGE_RATING_DROPDOWN_LABELS, ageRatingLabel } from "../shar
 const inputStyle = {
   width: "100%",
   borderRadius: 10,
-  border: "1px solid rgba(var(--c-text-rgb),0.15)",
-  background: "rgba(var(--c-text-rgb),0.05)",
+  border: "1px solid rgba(245,235,221,0.15)",
+  background: "rgba(245,235,221,0.05)",
   color: COLORS.cream,
   padding: "10px 14px",
   fontSize: 14,
@@ -30,11 +30,11 @@ const labelStyle = {
   fontWeight: 600,
   textTransform: "uppercase",
   letterSpacing: "0.03em",
-  color: "rgba(var(--c-text-rgb),0.5)",
+  color: "rgba(245,235,221,0.5)",
 };
 
 const STATUS_STYLES = {
-  pending: { bg: "rgba(var(--c-accent-rgb),0.15)", color: "var(--c-accent)" },
+  pending: { bg: "rgba(212,175,55,0.15)", color: "#D4AF37" },
   published: { bg: "rgba(111,207,151,0.15)", color: "#6FCF97" },
   rejected: { bg: "rgba(248,113,113,0.15)", color: "#f87171" },
 };
@@ -65,7 +65,7 @@ function Dropdown({ label, value, options, onChange, placeholder, capitalizeOpti
           type="button"
           onClick={() => setOpen((v) => !v)}
           className={`flex w-full items-center justify-between rounded-lg border px-4 py-2.5 text-left text-sm ${capitalizeOptions ? "capitalize" : ""}`}
-          style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: value ? COLORS.cream : "rgba(var(--c-text-rgb),0.4)" }}
+          style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: value ? COLORS.cream : "rgba(245,235,221,0.4)" }}
         >
           {value ? show(value) : placeholder}
           <ChevronDown className={`h-4 w-4 flex-shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -73,14 +73,14 @@ function Dropdown({ label, value, options, onChange, placeholder, capitalizeOpti
         {open && (
           <>
             <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-            <div className={`absolute left-0 top-full z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-xl ${capitalizeOptions ? "capitalize" : ""}`} style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}>
+            <div className={`absolute left-0 top-full z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-xl ${capitalizeOptions ? "capitalize" : ""}`} style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.25)" }}>
               {options.map((opt) => (
                 <button
                   key={opt}
                   type="button"
                   onClick={() => { onChange(opt); setOpen(false); }}
                   className="block w-full px-4 py-2.5 text-left text-sm hover:bg-white/10"
-                  style={{ color: value === opt ? COLORS.gold : "rgba(var(--c-text-rgb),0.85)" }}
+                  style={{ color: value === opt ? COLORS.gold : "rgba(245,235,221,0.85)" }}
                 >
                   {show(opt)}
                 </button>
@@ -380,7 +380,7 @@ export default function MyVideoListPage({ onBack }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         {onBack && (
         <button type="button" onClick={onBack} className="mb-6 flex items-center gap-1.5 text-sm font-medium hover:opacity-80" style={{ color: COLORS.gold }}>
@@ -391,7 +391,7 @@ export default function MyVideoListPage({ onBack }) {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-semibold" style={{ color: COLORS.cream }}>My Video List</h1>
-            <p className="mt-1 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>Submit videos for admin review, then upload the file and poster for approved content.</p>
+            <p className="mt-1 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>Submit videos for admin review, then upload the file and poster for approved content.</p>
           </div>
           <button
             type="button"
@@ -404,7 +404,7 @@ export default function MyVideoListPage({ onBack }) {
         </div>
 
         {showUpload && (
-          <div className="mb-8 flex flex-col gap-5 rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}>
+          <div className="mb-8 flex flex-col gap-5 rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}>
             <div className="flex flex-col gap-4">
               <div>
                 <label style={labelStyle}>Title *</label>
@@ -413,7 +413,7 @@ export default function MyVideoListPage({ onBack }) {
               <div>
                 <label style={labelStyle}>Description</label>
                 <textarea rows={3} value={form.description} onChange={updateWithWordLimit("description", 200)} style={{ ...inputStyle, resize: "vertical" }} />
-                <p className="mt-1 text-right text-[11px]" style={{ color: (form.description.trim() ? form.description.trim().split(/\s+/).length : 0) >= 200 ? "#f87171" : "rgba(var(--c-text-rgb),0.4)" }}>
+                <p className="mt-1 text-right text-[11px]" style={{ color: (form.description.trim() ? form.description.trim().split(/\s+/).length : 0) >= 200 ? "#f87171" : "rgba(245,235,221,0.4)" }}>
                   {form.description.trim() ? form.description.trim().split(/\s+/).length : 0} / 200 words
                 </p>
               </div>
@@ -442,9 +442,9 @@ export default function MyVideoListPage({ onBack }) {
                       onClick={() => toggleLanguage(lang.value)}
                       className="rounded-full border px-3 py-1.5 text-xs font-medium"
                       style={{
-                        borderColor: selected ? COLORS.gold : "rgba(var(--c-text-rgb),0.15)",
-                        background: selected ? "rgba(var(--c-accent-rgb),0.14)" : "transparent",
-                        color: selected ? COLORS.gold : "rgba(var(--c-text-rgb),0.7)",
+                        borderColor: selected ? COLORS.gold : "rgba(245,235,221,0.15)",
+                        background: selected ? "rgba(212,175,55,0.14)" : "transparent",
+                        color: selected ? COLORS.gold : "rgba(245,235,221,0.7)",
                       }}
                     >
                       {lang.label}
@@ -475,7 +475,7 @@ export default function MyVideoListPage({ onBack }) {
             <div>
               <label style={labelStyle}>Revenue-Share Tiers * (up to 5)</label>
               <div className="flex flex-col gap-2">
-                <div className="grid grid-cols-[1fr_1fr_1fr_32px] gap-2 px-1 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
+                <div className="grid grid-cols-[1fr_1fr_1fr_32px] gap-2 px-1 text-xs font-medium" style={{ color: "rgba(245,235,221,0.4)" }}>
                   <span>Min (min)</span><span>Max (min)</span><span>Rate ₹/min</span><span></span>
                 </div>
                 {tiers.map((t) => (
@@ -516,7 +516,7 @@ export default function MyVideoListPage({ onBack }) {
                   </div>
                 ))}
               </div>
-              <p className="mt-1.5 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
+              <p className="mt-1.5 text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
                 Type a name to reuse an existing profile, or enter a new one — full bios are managed on Cast/Crew Master.
               </p>
               <div className="mt-2 flex flex-wrap gap-4">
@@ -529,7 +529,7 @@ export default function MyVideoListPage({ onBack }) {
                   type="button"
                   onClick={() => { setNewProfileTarget("cast"); setNewProfileForm(EMPTY_PERSON_FORM); setNewProfilePhoto(null); setNewProfileError(""); }}
                   className="flex items-center gap-1 text-xs font-medium hover:opacity-80"
-                  style={{ color: "rgba(var(--c-text-rgb),0.6)" }}
+                  style={{ color: "rgba(245,235,221,0.6)" }}
                 >
                   <Plus className="h-3.5 w-3.5" /> New Profile
                 </button>
@@ -577,7 +577,7 @@ export default function MyVideoListPage({ onBack }) {
                   type="button"
                   onClick={() => { setNewProfileTarget("crew"); setNewProfileForm(EMPTY_PERSON_FORM); setNewProfilePhoto(null); setNewProfileError(""); }}
                   className="flex items-center gap-1 text-xs font-medium hover:opacity-80"
-                  style={{ color: "rgba(var(--c-text-rgb),0.6)" }}
+                  style={{ color: "rgba(245,235,221,0.6)" }}
                 >
                   <Plus className="h-3.5 w-3.5" /> New Profile
                 </button>
@@ -610,13 +610,13 @@ export default function MyVideoListPage({ onBack }) {
           </div>
         )}
 
-        <h3 className="mb-3 text-sm font-semibold" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Your videos</h3>
+        <h3 className="mb-3 text-sm font-semibold" style={{ color: "rgba(245,235,221,0.7)" }}>Your videos</h3>
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
         ) : videos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl px-6 py-16 text-center" style={{ background: COLORS.blackSoft, border: "1px dashed rgba(var(--c-accent-rgb),0.25)" }}>
-            <Video className="h-8 w-8" style={{ color: "rgba(var(--c-accent-rgb),0.5)" }} />
-            <p className="text-sm font-medium" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>No videos yet</p>
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl px-6 py-16 text-center" style={{ background: COLORS.blackSoft, border: "1px dashed rgba(212,175,55,0.25)" }}>
+            <Video className="h-8 w-8" style={{ color: "rgba(212,175,55,0.5)" }} />
+            <p className="text-sm font-medium" style={{ color: "rgba(245,235,221,0.7)" }}>No videos yet</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -626,7 +626,7 @@ export default function MyVideoListPage({ onBack }) {
                 <div key={v.id} className="overflow-hidden rounded-2xl" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
                   <div
                     className="relative aspect-video w-full overflow-hidden"
-                    style={{ background: "linear-gradient(135deg, rgba(var(--c-accent-rgb),0.15), rgba(0,0,0,0.4))", cursor: v.has_file ? "pointer" : "default" }}
+                    style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(0,0,0,0.4))", cursor: v.has_file ? "pointer" : "default" }}
                     onMouseEnter={() => v.has_file && setHoveredVideoId(v.id)}
                     onMouseLeave={() => setHoveredVideoId(null)}
                     onClick={() => v.has_file && setPlayingVideoId(playingVideoId === v.id ? null : v.id)}
@@ -658,14 +658,14 @@ export default function MyVideoListPage({ onBack }) {
                         {v.has_file && (
                           <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity hover:opacity-100" style={{ background: "rgba(0,0,0,0.25)" }}>
                             <div className="flex h-10 w-10 items-center justify-center rounded-full" style={{ background: "rgba(0,0,0,0.5)" }}>
-                              <Play className="ml-0.5 h-4 w-4" style={{ color: COLORS.cream, fill: COLORS.cream }} />
+                              <Play className="ml-0.5 h-4 w-4" style={{ color: COLORS.cream }} fill={COLORS.cream} />
                             </div>
                           </div>
                         )}
                       </>
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <Clapperboard className="h-10 w-10" style={{ color: "rgba(var(--c-accent-rgb),0.4)" }} />
+                        <Clapperboard className="h-10 w-10" style={{ color: "rgba(212,175,55,0.4)" }} />
                       </div>
                     )}
                     {playingVideoId !== v.id && (
@@ -680,16 +680,16 @@ export default function MyVideoListPage({ onBack }) {
 
                   <div className="p-4">
                     <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>{v.title}</p>
-                    <p className="mt-0.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
+                    <p className="mt-0.5 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
                       {v.release_year}{v.duration_seconds > 0 ? ` · ${Math.floor(v.duration_seconds / 3600)}h ${String(Math.round((v.duration_seconds % 3600) / 60)).padStart(2, "0")}m` : ""} · {ageRatingLabel(v.age_rating)}{v.languages.length > 0 ? ` · ${v.languages.join(", ")}` : ""}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(var(--c-text-rgb),0.65)" }}>{sectionLabel(v.section)}</span>
+                      <span className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(245,235,221,0.65)" }}>{sectionLabel(v.section)}</span>
                       {v.categories.map((cat) => (
-                        <span key={cat} className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(var(--c-text-rgb),0.65)" }}>{cat}</span>
+                        <span key={cat} className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(245,235,221,0.65)" }}>{cat}</span>
                       ))}
-                      <span className="rounded-full px-2 py-0.5 text-[11px] font-medium capitalize" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(var(--c-text-rgb),0.65)" }}>{v.monetization_type.replace(/_/g, " ")}</span>
-                      <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(var(--c-text-rgb),0.65)" }}>
+                      <span className="rounded-full px-2 py-0.5 text-[11px] font-medium capitalize" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(245,235,221,0.65)" }}>{v.monetization_type.replace(/_/g, " ")}</span>
+                      <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(245,235,221,0.65)" }}>
                         {v.has_ads ? <Megaphone className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />} {v.has_ads ? "Ad Present" : "Ad Free"}
                       </span>
                     </div>
@@ -701,9 +701,9 @@ export default function MyVideoListPage({ onBack }) {
                             {c.person.photo_url ? (
                               <img src={c.person.photo_url} alt="" className="h-5 w-5 flex-shrink-0 rounded-full object-cover" />
                             ) : (
-                              <Users className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(var(--c-text-rgb),0.4)" }} />
+                              <Users className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(245,235,221,0.4)" }} />
                             )}
-                            <span className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+                            <span className="text-xs" style={{ color: "rgba(245,235,221,0.6)" }}>
                               {c.person.name}{c.character_role ? ` as ${c.character_role}` : ""}
                             </span>
                             {!c.person.photo_url && (
@@ -719,9 +719,9 @@ export default function MyVideoListPage({ onBack }) {
                             {c.person.photo_url ? (
                               <img src={c.person.photo_url} alt="" className="h-5 w-5 flex-shrink-0 rounded-full object-cover" />
                             ) : (
-                              <Film className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(var(--c-text-rgb),0.4)" }} />
+                              <Film className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(245,235,221,0.4)" }} />
                             )}
-                            <span className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+                            <span className="text-xs" style={{ color: "rgba(245,235,221,0.6)" }}>
                               {c.role}: {c.person.name}
                             </span>
                             {!c.person.photo_url && (
@@ -735,12 +735,12 @@ export default function MyVideoListPage({ onBack }) {
                       </div>
                     )}
 
-                    <p className="mt-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>Submitted {formatDate(v.created_at)}</p>
+                    <p className="mt-2 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>Submitted {formatDate(v.created_at)}</p>
                     {v.admin_note && (
-                      <p className="mt-1.5 text-xs font-medium" style={{ color: v.status === "rejected" ? "#f87171" : "rgba(var(--c-text-rgb),0.5)" }}>Note: {v.admin_note}</p>
+                      <p className="mt-1.5 text-xs font-medium" style={{ color: v.status === "rejected" ? "#f87171" : "rgba(245,235,221,0.5)" }}>Note: {v.admin_note}</p>
                     )}
                     {v.pricing && (
-                      <p className="mt-1.5 flex items-center gap-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+                      <p className="mt-1.5 flex items-center gap-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
                         <IndianRupee className="h-3 w-3" /> Pay-Per-Video: ₹{v.pricing.price_inr} / ${v.pricing.price_usd}
                       </p>
                     )}
@@ -752,7 +752,7 @@ export default function MyVideoListPage({ onBack }) {
                         </p>
                       ) : uploadingFileFor === v.id ? (
                         <div>
-                          <div className="mb-1 flex items-center justify-between text-xs" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+                          <div className="mb-1 flex items-center justify-between text-xs" style={{ color: "rgba(245,235,221,0.6)" }}>
                             <span>{uploadProgress >= 100 ? "Confirming…" : "Uploading directly to video server…"}</span>
                             <span>{uploadProgress}%</span>
                           </div>
@@ -777,7 +777,7 @@ export default function MyVideoListPage({ onBack }) {
                         <div>
                           <label
                             className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:opacity-80"
-                            style={{ borderColor: "rgba(var(--c-accent-rgb),0.3)", color: COLORS.gold }}
+                            style={{ borderColor: "rgba(212,175,55,0.3)", color: COLORS.gold }}
                           >
                             <Upload className="h-3.5 w-3.5" />
                             Upload video file
@@ -788,7 +788,7 @@ export default function MyVideoListPage({ onBack }) {
                               onChange={(e) => handleFileSelect(v.id, e)}
                             />
                           </label>
-                          <p className="mt-1 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.35)" }}>
+                          <p className="mt-1 text-[11px]" style={{ color: "rgba(245,235,221,0.35)" }}>
                             Large files upload safely in the background — if it's interrupted, re-select the same file to resume from where it left off.
                           </p>
                           {fileUploadError && uploadingFileFor === null && (
@@ -801,7 +801,7 @@ export default function MyVideoListPage({ onBack }) {
                       <div>
                         <label
                           className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:opacity-80"
-                          style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.7)" }}
+                          style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.7)" }}
                         >
                           <ImagePlus className="h-3.5 w-3.5" />
                           {uploadingPosterFor === v.id ? "Uploading poster…" : v.poster_image_url ? "Change poster" : "Upload custom poster"}
@@ -818,7 +818,7 @@ export default function MyVideoListPage({ onBack }) {
 
                       {uploadingTrailerFor === v.id ? (
                         <div>
-                          <div className="mb-1 flex items-center justify-between text-xs" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+                          <div className="mb-1 flex items-center justify-between text-xs" style={{ color: "rgba(245,235,221,0.6)" }}>
                             <span>{trailerUploadProgress >= 100 ? "Uploading to video server — this can take a few minutes for large files" : "Uploading trailer…"}</span>
                             {trailerUploadProgress < 100 && <span>{trailerUploadProgress}%</span>}
                           </div>
@@ -844,7 +844,7 @@ export default function MyVideoListPage({ onBack }) {
                         <div>
                           <label
                             className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:opacity-80"
-                            style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.7)" }}
+                            style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.7)" }}
                           >
                             <Upload className="h-3.5 w-3.5" />
                             {v.trailer_playback_url ? "Replace trailer (hover preview)" : "Upload trailer (hover preview)"}
@@ -878,14 +878,14 @@ export default function MyVideoListPage({ onBack }) {
 function NewProfileForm({ form, setForm, photo, setPhoto, creating, error, onCreate, onCancel }) {
   const photoPreviewUrl = photo ? URL.createObjectURL(photo) : null;
   return (
-    <div className="mt-3 rounded-xl p-4" style={{ background: "rgba(var(--c-text-rgb),0.03)", border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}>
+    <div className="mt-3 rounded-xl p-4" style={{ background: "rgba(245,235,221,0.03)", border: "1px solid rgba(212,175,55,0.25)" }}>
       <div className="mb-3 flex items-center gap-3">
-        <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-full" style={{ background: "rgba(var(--c-text-rgb),0.06)" }}>
+        <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-full" style={{ background: "rgba(245,235,221,0.06)" }}>
           {photoPreviewUrl && <img src={photoPreviewUrl} alt="" className="h-full w-full object-cover" />}
         </div>
         <label
           className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:opacity-80"
-          style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.7)" }}
+          style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.7)" }}
         >
           <ImagePlus className="h-3.5 w-3.5" />
           {photo ? "Change photo" : "Add photo"}
@@ -907,11 +907,11 @@ function NewProfileForm({ form, setForm, photo, setPhoto, creating, error, onCre
           onClick={onCreate}
           disabled={creating || !form.name.trim()}
           className="rounded-full px-5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-          style={{ background: COLORS.gold, color: "var(--c-panel-deep)" }}
+          style={{ background: COLORS.gold, color: "#0a0104" }}
         >
           {creating ? "Creating…" : "Create"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+        <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-xs font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>
           Cancel
         </button>
       </div>

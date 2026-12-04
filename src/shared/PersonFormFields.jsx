@@ -1,14 +1,14 @@
 import React from "react";
 
-const COLORS = { cream: "var(--c-text)" };
+const COLORS = { cream: "#f5ebdd" };
 
 const inputStyle = {
-  width: "100%", borderRadius: 8, border: "1px solid rgba(var(--c-text-rgb),0.15)",
-  background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream, padding: "8px 12px", fontSize: 13, outline: "none",
+  width: "100%", borderRadius: 8, border: "1px solid rgba(245,235,221,0.15)",
+  background: "rgba(245,235,221,0.05)", color: COLORS.cream, padding: "8px 12px", fontSize: 13, outline: "none",
 };
 const labelStyle = {
   marginBottom: 4, display: "block", fontSize: 11, fontWeight: 600,
-  textTransform: "uppercase", letterSpacing: "0.03em", color: "rgba(var(--c-text-rgb),0.5)",
+  textTransform: "uppercase", letterSpacing: "0.03em", color: "rgba(245,235,221,0.5)",
 };
 
 export const EMPTY_PERSON_FORM = {

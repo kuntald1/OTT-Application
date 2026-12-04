@@ -40,7 +40,7 @@ export default function HistoryPage({ onBack, onNavigate }) {
   }, []);
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -52,14 +52,14 @@ export default function HistoryPage({ onBack, onNavigate }) {
         </button>
 
         <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>Watch History</h1>
-        <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+        <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
           Everything you've watched, most recent first. Real playback progress, not an estimate.
         </p>
 
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
         ) : history.length === 0 ? (
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
             You haven't watched anything yet — titles you watch will show up here.
           </p>
         ) : (
@@ -95,14 +95,14 @@ export default function HistoryPage({ onBack, onNavigate }) {
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold" style={{ color: COLORS.cream }}>{item.title}</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
                     <Clock className="h-3 w-3" /> Watched {formatWhen(item.updated_at)}
                     {item.duration_seconds && ` · ${formatDuration(item.position_seconds)} of ${formatDuration(item.duration_seconds)}`}
                   </p>
                   <span
                     className="mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
                     style={{
-                      background: item.finished ? "rgba(111,207,151,0.15)" : "rgba(var(--c-accent-rgb),0.15)",
+                      background: item.finished ? "rgba(111,207,151,0.15)" : "rgba(212,175,55,0.15)",
                       color: item.finished ? "#6FCF97" : COLORS.gold,
                     }}
                   >

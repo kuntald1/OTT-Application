@@ -309,7 +309,7 @@ export default function MovixGenreAccordion({ onSelectGenre = () => {} }) {
   return (
     <section
       className={`relative w-full overflow-hidden ${HERO_HEIGHT_CLASS}`}
-      style={{ background: ARCHIVE_BG, fontFamily: "var(--c-font)" }}
+      style={{ background: ARCHIVE_BG, fontFamily: "'Geist', -apple-system, sans-serif" }}
     >
       {/* The accordion itself */}
       <div className="flex h-full w-full">

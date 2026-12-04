@@ -100,7 +100,7 @@ function FilterPill({ active, onClick, children }) {
       className="rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
       style={{
         borderColor: active ? COLORS.gold : "rgba(255,255,255,0.15)",
-        background: active ? "rgba(var(--c-accent-rgb),0.14)" : "transparent",
+        background: active ? "rgba(212,175,55,0.14)" : "transparent",
         color: active ? COLORS.gold : T.textMuted,
       }}
     >
@@ -166,7 +166,7 @@ export default function TheaterBrowsePage({ searchQuery }) {
   };
 
   return (
-    <div style={{ background: T.pageBg, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: T.pageBg, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className={`px-6 py-8 sm:px-10 ${NAV_CLEARANCE_CLASS}`}>
         {/* Mobile filter toggle */}
         <button
@@ -394,7 +394,7 @@ function ShowModal({ show, closing, onClose }) {
               style={{
                 borderColor: saved ? COLORS.gold : "rgba(255,255,255,0.3)",
                 color: saved ? COLORS.gold : "#fff",
-                background: saved ? "rgba(var(--c-accent-rgb),0.12)" : "transparent",
+                background: saved ? "rgba(212,175,55,0.12)" : "transparent",
               }}
             >
               {saved ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

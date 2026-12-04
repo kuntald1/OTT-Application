@@ -8,8 +8,8 @@ import { CATEGORIES as FALLBACK_CATEGORIES } from "../shared/categories";
 const inputStyle = {
   width: "100%",
   borderRadius: 10,
-  border: "1px solid rgba(var(--c-text-rgb),0.15)",
-  background: "rgba(var(--c-text-rgb),0.05)",
+  border: "1px solid rgba(245,235,221,0.15)",
+  background: "rgba(245,235,221,0.05)",
   color: COLORS.cream,
   padding: "10px 14px",
   fontSize: 14,
@@ -23,11 +23,11 @@ const labelStyle = {
   fontWeight: 600,
   textTransform: "uppercase",
   letterSpacing: "0.03em",
-  color: "rgba(var(--c-text-rgb),0.5)",
+  color: "rgba(245,235,221,0.5)",
 };
 
 const STATUS_STYLES = {
-  pending: { bg: "rgba(var(--c-accent-rgb),0.15)", color: "var(--c-accent)" },
+  pending: { bg: "rgba(212,175,55,0.15)", color: "#D4AF37" },
   reviewed: { bg: "rgba(111,207,151,0.12)", color: "#93c5fd" },
   approved: { bg: "rgba(111,207,151,0.15)", color: "#6FCF97" },
   rejected: { bg: "rgba(248,113,113,0.15)", color: "#f87171" },
@@ -175,7 +175,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
 
   if (acknowledged) {
     return (
-      <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+      <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
         <main className="mx-auto max-w-xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
           {onBack && (
           <button
@@ -191,10 +191,10 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
           <div className="rounded-2xl p-8 text-center" style={{ background: COLORS.blackSoft, border: "1px solid rgba(111,207,151,0.35)" }}>
             <CheckCircle2 className="mx-auto mb-4 h-10 w-10" style={{ color: "#6FCF97" }} />
             <h1 className="mb-2 text-xl font-semibold" style={{ color: COLORS.cream }}>Enquiry received</h1>
-            <p className="mb-1 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
+            <p className="mb-1 text-sm" style={{ color: "rgba(245,235,221,0.7)" }}>
               Thanks — your enquiry for <b>{acknowledged.event_title}</b> on behalf of <b>{acknowledged.org_name}</b> has been submitted.
             </p>
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.7)" }}>
               A confirmation email has been sent to {acknowledged.contact_email}. It won't appear publicly until the Super Admin reviews and approves it.
             </p>
             <button
@@ -212,7 +212,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
   }
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className="mx-auto max-w-2xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         {onBack && (
         <button
@@ -226,12 +226,12 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
         )}
 
         <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>Event Listing Enquiry</h1>
-        <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+        <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
           Submit a request for a theatre event to be considered for listing after Admin approval.
         </p>
 
         <div className="flex flex-col gap-6">
-          <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}>
+          <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}>
             <h2 className="mb-4 text-base font-semibold" style={{ color: COLORS.gold }}>Organisation and Contact Details</h2>
             <div className="flex flex-col gap-4">
               <div>
@@ -259,7 +259,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
             </div>
           </div>
 
-          <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}>
+          <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}>
             <h2 className="mb-4 text-base font-semibold" style={{ color: COLORS.gold }}>Event Information</h2>
             <div className="flex flex-col gap-4">
               <div>
@@ -271,7 +271,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                 <div className="flex items-start gap-3">
                   <div
                     className="flex-shrink-0 overflow-hidden rounded-lg"
-                    style={{ width: 90, aspectRatio: "3/4", background: "rgba(var(--c-text-rgb),0.05)", border: "1px solid rgba(var(--c-text-rgb),0.15)" }}
+                    style={{ width: 90, aspectRatio: "3/4", background: "rgba(245,235,221,0.05)", border: "1px solid rgba(245,235,221,0.15)" }}
                   >
                     {posterPreviewUrl && (
                       <img src={posterPreviewUrl} alt="" className="h-full w-full object-cover" />
@@ -280,12 +280,12 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                   <div>
                     <label
                       className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:opacity-80"
-                      style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.7)" }}
+                      style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.7)" }}
                     >
                       {posterFile ? "Change poster" : "Upload poster"}
                       <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handlePosterChange} />
                     </label>
-                    <p className="mt-1.5 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
+                    <p className="mt-1.5 text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
                       Portrait, 3:4 ratio recommended (e.g. 900×1200px) — shown once approved.
                     </p>
                   </div>
@@ -299,9 +299,9 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                     onClick={() => setCategoryOpen((v) => !v)}
                     className="flex w-full items-center justify-between rounded-lg border px-4 py-2.5 text-left text-sm"
                     style={{
-                      borderColor: "rgba(var(--c-text-rgb),0.15)",
-                      background: "rgba(var(--c-text-rgb),0.05)",
-                      color: form.event_category ? COLORS.cream : "rgba(var(--c-text-rgb),0.4)",
+                      borderColor: "rgba(245,235,221,0.15)",
+                      background: "rgba(245,235,221,0.05)",
+                      color: form.event_category ? COLORS.cream : "rgba(245,235,221,0.4)",
                     }}
                   >
                     {form.event_category || "Select a category"}
@@ -312,7 +312,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                       <div className="fixed inset-0 z-10" onClick={() => setCategoryOpen(false)} />
                       <div
                         className="absolute left-0 top-full z-20 mt-1 w-full overflow-hidden rounded-xl"
-                        style={{ background: COLORS.blackSoft, border: `1px solid rgba(var(--c-accent-rgb),0.25)` }}
+                        style={{ background: COLORS.blackSoft, border: `1px solid rgba(212,175,55,0.25)` }}
                       >
                         {CATEGORIES.map((c) => (
                           <button
@@ -320,7 +320,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                             type="button"
                             onClick={() => { setForm((f) => ({ ...f, event_category: c })); setCategoryOpen(false); }}
                             className="block w-full px-4 py-2.5 text-left text-sm hover:bg-white/10"
-                            style={{ color: form.event_category === c ? COLORS.gold : "rgba(var(--c-text-rgb),0.85)" }}
+                            style={{ color: form.event_category === c ? COLORS.gold : "rgba(245,235,221,0.85)" }}
                           >
                             {c}
                           </button>
@@ -352,7 +352,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
               <div>
                 <label style={labelStyle}>Ticket Categories *</label>
                 <div className="flex flex-col gap-2">
-                  <div className="grid grid-cols-[1fr_100px_100px_32px] gap-2 px-1 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
+                  <div className="grid grid-cols-[1fr_100px_100px_32px] gap-2 px-1 text-xs font-medium" style={{ color: "rgba(245,235,221,0.4)" }}>
                     <span>Category</span><span>Price (₹)</span><span>Qty</span><span></span>
                   </div>
                   {tiers.map((t) => (
@@ -404,11 +404,11 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
             </div>
           </div>
 
-          <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}>
+          <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}>
             <h2 className="mb-4 text-base font-semibold" style={{ color: COLORS.gold }}>Supporting Documents</h2>
             <label
               className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-sm"
-              style={{ borderColor: "rgba(var(--c-accent-rgb),0.3)", color: "rgba(var(--c-text-rgb),0.6)" }}
+              style={{ borderColor: "rgba(212,175,55,0.3)", color: "rgba(245,235,221,0.6)" }}
             >
               <Upload className="h-4 w-4" /> Upload event posters or supporting documents (JPG, PNG, PDF — up to 5 files, 10MB each)
               <input type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={handleFileChange} />
@@ -416,10 +416,10 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
             {files.length > 0 && (
               <div className="mt-3 flex flex-col gap-2">
                 {files.map((f, i) => (
-                  <div key={i} className="flex items-center justify-between rounded-lg px-3 py-2 text-xs" style={{ background: "rgba(var(--c-text-rgb),0.05)" }}>
-                    <span style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>{f.name}</span>
+                  <div key={i} className="flex items-center justify-between rounded-lg px-3 py-2 text-xs" style={{ background: "rgba(245,235,221,0.05)" }}>
+                    <span style={{ color: "rgba(245,235,221,0.7)" }}>{f.name}</span>
                     <button type="button" onClick={() => removeFile(i)}>
-                      <X className="h-3.5 w-3.5" style={{ color: "rgba(var(--c-text-rgb),0.5)" }} />
+                      <X className="h-3.5 w-3.5" style={{ color: "rgba(245,235,221,0.5)" }} />
                     </button>
                   </div>
                 ))}
@@ -447,11 +447,11 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
         </div>
 
         <div className="mt-10">
-          <h3 className="mb-3 text-sm font-semibold" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Your past enquiries</h3>
+          <h3 className="mb-3 text-sm font-semibold" style={{ color: "rgba(245,235,221,0.7)" }}>Your past enquiries</h3>
           {historyLoading ? (
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
           ) : history.length === 0 ? (
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No enquiries submitted yet.</p>
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No enquiries submitted yet.</p>
           ) : (
             <div className="flex flex-col gap-3">
               {history.map((h) => {
@@ -461,7 +461,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>{h.event_title}</p>
-                        <p className="mt-0.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+                        <p className="mt-0.5 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
                           {h.event_category} · {h.org_name} · {h.venue} · Submitted {formatDate(h.created_at)}
                           {h.admin_note && ` · ${h.admin_note}`}
                         </p>
@@ -471,7 +471,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                       </span>
                     </div>
                     {h.ticket_tiers.length > 0 && (
-                      <p className="mt-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
+                      <p className="mt-2 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
                         {h.ticket_tiers.map((t) => `${t.tier_name} ₹${t.price} × ${t.quantity}`).join(" · ")}
                       </p>
                     )}
@@ -484,7 +484,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs hover:opacity-80"
-                            style={{ background: "rgba(var(--c-accent-rgb),0.1)", color: COLORS.gold, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}
+                            style={{ background: "rgba(212,175,55,0.1)", color: COLORS.gold, border: "1px solid rgba(212,175,55,0.25)" }}
                           >
                             <Paperclip className="h-3 w-3" /> {a.original_filename}
                           </a>
@@ -494,11 +494,11 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
 
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       {h.poster_image_url && (
-                        <img src={h.poster_image_url} alt="" className="h-16 w-12 rounded object-cover" style={{ border: "1px solid rgba(var(--c-text-rgb),0.15)" }} />
+                        <img src={h.poster_image_url} alt="" className="h-16 w-12 rounded object-cover" style={{ border: "1px solid rgba(245,235,221,0.15)" }} />
                       )}
                       <label
                         className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:opacity-80"
-                        style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.7)" }}
+                        style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.7)" }}
                       >
                         {uploadingPosterForId === h.id ? "Uploading…" : h.poster_image_url ? "Change poster" : "Upload poster"}
                         <input
@@ -514,7 +514,7 @@ export default function EventEnquiryPage({ onBack, defaultContact }) {
                           type="button"
                           onClick={() => handleCopyPublicLink(h.id)}
                           className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium hover:opacity-80"
-                          style={{ background: "rgba(var(--c-accent-rgb),0.1)", color: COLORS.gold, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}
+                          style={{ background: "rgba(212,175,55,0.1)", color: COLORS.gold, border: "1px solid rgba(212,175,55,0.25)" }}
                         >
                           {copiedLinkForId === h.id ? "Link copied!" : "Copy public link"}
                         </button>

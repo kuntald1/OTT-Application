@@ -95,7 +95,7 @@ export default function DonationPage({ onBack }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -107,7 +107,7 @@ export default function DonationPage({ onBack }) {
         </button>
 
         <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>Support a Plays Organiser</h1>
-        <p className="mb-2 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+        <p className="mb-2 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
           Donate directly to registered organisers on theomy.
         </p>
         {showRegisterLink && (
@@ -122,7 +122,7 @@ export default function DonationPage({ onBack }) {
         )}
 
         {myRegistration && (
-          <div className="mb-8 rounded-xl p-4" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}>
+          <div className="mb-8 rounded-xl p-4" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.2)" }}>
             <p className="text-sm font-medium" style={{ color: COLORS.cream }}>
               {myRegistration.latest_status === "pending" && "Your donation registration is pending review."}
               {myRegistration.latest_status === "approved" && "Your donation registration is approved — you're listed above for supporters to donate to."}
@@ -130,7 +130,7 @@ export default function DonationPage({ onBack }) {
               {myRegistration.latest_status === "disabled" && "Your donation registration is currently deactivated."}
             </p>
             {myRegistration.latest_status === "rejected" && myRegistration.rejection_reason && (
-              <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Reason: {myRegistration.rejection_reason}</p>
+              <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>Reason: {myRegistration.rejection_reason}</p>
             )}
             {registrationActionError && (
               <p className="mt-2 text-xs font-medium" style={{ color: "#f87171" }}>{registrationActionError}</p>
@@ -152,7 +152,7 @@ export default function DonationPage({ onBack }) {
                   type="button"
                   onClick={() => setConfirmDeactivate(true)}
                   className="rounded-full px-4 py-1.5 text-xs font-medium"
-                  style={{ border: "1px solid rgba(var(--c-text-rgb),0.2)", color: "rgba(var(--c-text-rgb),0.7)" }}
+                  style={{ border: "1px solid rgba(245,235,221,0.2)", color: "rgba(245,235,221,0.7)" }}
                 >
                   Deactivate
                 </button>
@@ -178,16 +178,16 @@ export default function DonationPage({ onBack }) {
         )}
 
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading organisers…</p>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading organisers…</p>
         ) : organisers.length === 0 ? (
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No organisers have registered yet.</p>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No organisers have registered yet.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {organisers.map((org) => (
-              <div key={org.id} className="flex items-start gap-4 rounded-2xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}>
+              <div key={org.id} className="flex items-start gap-4 rounded-2xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}>
                 <div
                   className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border text-base font-semibold"
-                  style={{ borderColor: "rgba(var(--c-accent-rgb),0.4)", color: COLORS.cream }}
+                  style={{ borderColor: "rgba(212,175,55,0.4)", color: COLORS.cream }}
                 >
                   {org.profile_photo_url ? (
                     <img src={org.profile_photo_url} alt="" className="h-full w-full object-cover" />
@@ -201,7 +201,7 @@ export default function DonationPage({ onBack }) {
                   {/* Nobody donates to themselves — an organiser looking at
                       their own card gets a note instead of a button. */}
                   {org.id === profile?.id ? (
-                    <p className="mt-3 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
+                    <p className="mt-3 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
                       This is you — supporters see a Donate button here.
                     </p>
                   ) : (
@@ -296,24 +296,24 @@ function DonateModal({ organiser, onClose }) {
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div
         className="max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl p-6"
-        style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}
+        style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.2)" }}
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="mb-1 text-lg font-semibold" style={{ color: COLORS.cream }}>
           Donate to {organiser.name}
         </h2>
-        <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+        <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
           {details?.group_name || "Plays Organiser"}
         </p>
 
-        {loading && <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>}
+        {loading && <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>}
         {!!error && <p className="text-sm" style={{ color: "#f87171" }}>{error}</p>}
 
         {details && (
           <>
             {details.qr_code_url && (
               <div className="mb-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
                   Scan to pay
                 </p>
                 <img
@@ -327,7 +327,7 @@ function DonateModal({ organiser, onClose }) {
 
             {(details.account_number || details.ifsc_code) && (
               <div className="mb-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
                   Bank transfer
                 </p>
                 {details.account_number && (
@@ -340,12 +340,12 @@ function DonateModal({ organiser, onClose }) {
             )}
 
             {!details.qr_code_url && !details.account_number && !details.ifsc_code && (
-              <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+              <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
                 This organiser hasn't added payment details yet.
               </p>
             )}
 
-            <p className="mt-4 text-xs leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
+            <p className="mt-4 text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.45)" }}>
               Payment goes directly to the organiser. theomy doesn't handle the
               money and can't confirm or refund it, so keep your own receipt.
             </p>
@@ -353,7 +353,7 @@ function DonateModal({ organiser, onClose }) {
         )}
 
         <div className="mt-5 text-right">
-          <button onClick={onClose} className="text-xs hover:opacity-80" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+          <button onClick={onClose} className="text-xs hover:opacity-80" style={{ color: "rgba(245,235,221,0.5)" }}>
             Close
           </button>
         </div>
@@ -366,10 +366,10 @@ function Row({ label, value, copied, onCopy }) {
   return (
     <div
       className="mb-1.5 flex items-center justify-between rounded-lg px-3 py-2"
-      style={{ background: "rgba(var(--c-text-rgb),0.05)" }}
+      style={{ background: "rgba(245,235,221,0.05)" }}
     >
       <span className="min-w-0">
-        <span className="block text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>{label}</span>
+        <span className="block text-[11px]" style={{ color: "rgba(245,235,221,0.45)" }}>{label}</span>
         <span className="block truncate text-sm" style={{ color: COLORS.cream }}>{value}</span>
       </span>
       <button
@@ -426,8 +426,8 @@ function PaymentDetailsModal({ onClose }) {
   const inputStyle = {
     width: "100%",
     borderRadius: 8,
-    border: "1px solid rgba(var(--c-text-rgb),0.15)",
-    background: "rgba(var(--c-text-rgb),0.05)",
+    border: "1px solid rgba(245,235,221,0.15)",
+    background: "rgba(245,235,221,0.05)",
     color: COLORS.cream,
     padding: "10px 14px",
     fontSize: 14,
@@ -440,7 +440,7 @@ function PaymentDetailsModal({ onClose }) {
     fontWeight: 600,
     letterSpacing: "0.05em",
     textTransform: "uppercase",
-    color: "rgba(var(--c-text-rgb),0.5)",
+    color: "rgba(245,235,221,0.5)",
   };
 
   return (
@@ -450,16 +450,16 @@ function PaymentDetailsModal({ onClose }) {
     >
       <div
         className="max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl p-6"
-        style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}
+        style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.2)" }}
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="mb-1 text-lg font-semibold" style={{ color: COLORS.cream }}>Payment details</h2>
-        <p className="mb-5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+        <p className="mb-5 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
           This is what supporters see when they tap Donate. Changes show up straight away.
         </p>
 
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
         ) : (
           <>
             <div className="mb-4">
@@ -495,8 +495,8 @@ function PaymentDetailsModal({ onClose }) {
               <label
                 className="flex cursor-pointer items-center rounded-lg border px-4 py-2.5 text-sm"
                 style={{
-                  borderColor: "rgba(var(--c-text-rgb),0.15)",
-                  color: qrFile ? COLORS.cream : "rgba(var(--c-text-rgb),0.5)",
+                  borderColor: "rgba(245,235,221,0.15)",
+                  color: qrFile ? COLORS.cream : "rgba(245,235,221,0.5)",
                 }}
               >
                 {qrFile ? qrFile.name : currentQrUrl ? "Replace image…" : "Choose image…"}
@@ -509,7 +509,7 @@ function PaymentDetailsModal({ onClose }) {
               </label>
             </div>
 
-            <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
+            <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
               Keep at least one: bank details (both fields) or a QR code.
             </p>
 
@@ -521,7 +521,7 @@ function PaymentDetailsModal({ onClose }) {
                 onClick={onClose}
                 disabled={saving}
                 className="text-xs hover:opacity-80"
-                style={{ color: "rgba(var(--c-text-rgb),0.5)" }}
+                style={{ color: "rgba(245,235,221,0.5)" }}
               >
                 Close
               </button>

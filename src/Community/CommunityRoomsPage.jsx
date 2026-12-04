@@ -25,7 +25,7 @@ export default function CommunityRoomsPage({ onBack, onOpenRoom }) {
   );
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -38,7 +38,7 @@ export default function CommunityRoomsPage({ onBack, onOpenRoom }) {
 
         <div className="mb-6">
           <h1 className="text-3xl font-semibold" style={{ color: COLORS.cream }}>Community Rooms</h1>
-          <p className="mt-1 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+          <p className="mt-1 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
             {needle ? `${filtered.length} of ${rooms.length} rooms` : `${rooms.length} rooms`}
           </p>
         </div>
@@ -52,7 +52,7 @@ export default function CommunityRoomsPage({ onBack, onOpenRoom }) {
 
         <div className="flex flex-col gap-3">
           {filtered.length === 0 && (
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
               {needle ? `No room matches "${query.trim()}".` : "No rooms yet."}
             </p>
           )}
@@ -60,15 +60,15 @@ export default function CommunityRoomsPage({ onBack, onOpenRoom }) {
             <div
               key={room.id}
               className="flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5"
-              style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}
+              style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full" style={{ background: "rgba(var(--c-accent-rgb),0.12)" }}>
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full" style={{ background: "rgba(212,175,55,0.12)" }}>
                   <MessageCircle className="h-5 w-5" style={{ color: COLORS.gold }} />
                 </div>
                 <div>
                   <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>{room.title}</p>
-                  <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+                  <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
                     Started by {room.createdBy}
                   </p>
                 </div>

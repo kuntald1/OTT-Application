@@ -103,14 +103,14 @@ export default function WhosWatching({ onNavigate }) {
       aria-modal="true"
       aria-label="Who's watching?"
       className="fixed inset-0 z-[100] flex flex-col items-center overflow-y-auto px-6 py-16"
-      style={{ background: COLORS.black, fontFamily: "var(--c-font)" }}
+      style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif" }}
     >
       <button
         type="button"
         onClick={closeFamilyPicker}
         aria-label="Close"
         className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full hover:opacity-80"
-        style={{ color: "rgba(var(--c-text-rgb),0.7)", border: "1px solid rgba(var(--c-text-rgb),0.2)" }}
+        style={{ color: "rgba(245,235,221,0.7)", border: "1px solid rgba(245,235,221,0.2)" }}
       >
         <X className="h-4 w-4" />
       </button>
@@ -120,7 +120,7 @@ export default function WhosWatching({ onNavigate }) {
       </h1>
 
       {loading ? (
-        <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>Loading…</p>
+        <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>Loading…</p>
       ) : loadError ? (
         <div className="flex flex-col items-center gap-4 text-center">
           <p className="text-sm" style={{ color: "#f87171" }}>{loadError}</p>
@@ -179,7 +179,7 @@ function AccountTile({ account, pinMissing, onClick }) {
       <div
         className="relative h-28 w-28 overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105 sm:h-36 sm:w-36"
         style={{
-          background: "rgba(var(--c-text-rgb),0.08)",
+          background: "rgba(245,235,221,0.08)",
           boxShadow: account.is_current ? `0 0 0 3px ${COLORS.gold}` : "0 0 0 1px rgba(255,255,255,0.14)",
         }}
       >
@@ -200,7 +200,7 @@ function AccountTile({ account, pinMissing, onClick }) {
         )}
       </div>
       <span className="w-full truncate text-sm font-medium" style={{ color: COLORS.cream }}>{account.name}</span>
-      <span className="text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+      <span className="text-[11px]" style={{ color: "rgba(245,235,221,0.5)" }}>
         {pinMissing ? "PIN not set" : caption}
       </span>
     </button>
@@ -245,12 +245,12 @@ function PinDialog({ mode, account, onCancel, onSubmit }) {
         aria-modal="true"
         aria-label={creating ? "Set a Family PIN" : "Enter Family PIN"}
         className="w-full max-w-sm rounded-2xl p-6"
-        style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}
+        style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.25)" }}
       >
         <h2 className="mb-1 text-lg font-semibold" style={{ color: COLORS.cream }}>
           {creating ? "Set a Family PIN first" : `Enter PIN for ${account.name}`}
         </h2>
-        <p className="mb-5 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+        <p className="mb-5 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
           {creating
             ? "You'll need this PIN to come back to your own account from a family account."
             : "Enter the 4-digit Family PIN to open this account."}
@@ -270,7 +270,7 @@ function PinDialog({ mode, account, onCancel, onSubmit }) {
         )}
 
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={busy} className="rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+          <button type="button" onClick={onCancel} disabled={busy} className="rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50" style={{ color: "rgba(245,235,221,0.6)" }}>
             Cancel
           </button>
           <button

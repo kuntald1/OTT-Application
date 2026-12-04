@@ -62,21 +62,21 @@ export default function SubtitleManager({ video, addFn, deleteFn, onUpdated }) {
 
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold uppercase" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Subtitles</p>
+      <p className="mb-2 text-xs font-semibold uppercase" style={{ color: "rgba(245,235,221,0.5)" }}>Subtitles</p>
 
       {subtitles.length > 0 && (
-        <div className="mb-2 overflow-hidden rounded-lg border" style={{ borderColor: "rgba(var(--c-text-rgb),0.12)" }}>
+        <div className="mb-2 overflow-hidden rounded-lg border" style={{ borderColor: "rgba(245,235,221,0.12)" }}>
           <table className="w-full text-xs">
             <thead>
-              <tr style={{ background: "rgba(var(--c-text-rgb),0.04)" }}>
-                <th className="px-3 py-1.5 text-left font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Language</th>
-                <th className="px-3 py-1.5 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Action</th>
+              <tr style={{ background: "rgba(245,235,221,0.04)" }}>
+                <th className="px-3 py-1.5 text-left font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>Language</th>
+                <th className="px-3 py-1.5 text-right font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>Action</th>
               </tr>
             </thead>
             <tbody>
               {subtitles.map((s) => (
-                <tr key={s.id} style={{ borderTop: "1px solid rgba(var(--c-text-rgb),0.08)" }}>
-                  <td className="px-3 py-1.5" style={{ color: "rgba(var(--c-text-rgb),0.85)" }}>{s.language_label}</td>
+                <tr key={s.id} style={{ borderTop: "1px solid rgba(245,235,221,0.08)" }}>
+                  <td className="px-3 py-1.5" style={{ color: "rgba(245,235,221,0.85)" }}>{s.language_label}</td>
                   <td className="px-3 py-1.5 text-right">
                     <button
                       type="button"
@@ -100,15 +100,15 @@ export default function SubtitleManager({ video, addFn, deleteFn, onUpdated }) {
           value={languageCode}
           onChange={(e) => setLanguageCode(e.target.value)}
           className="rounded-lg border bg-transparent px-2 py-1.5 text-xs"
-          style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.85)" }}
+          style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.85)" }}
         >
           {COMMON_LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code} style={{ background: "var(--c-panel)" }}>{l.label}</option>
+            <option key={l.code} value={l.code} style={{ background: "#150307" }}>{l.label}</option>
           ))}
         </select>
         <label
           className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:opacity-80"
-          style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", color: "rgba(var(--c-text-rgb),0.7)" }}
+          style={{ borderColor: "rgba(245,235,221,0.15)", color: "rgba(245,235,221,0.7)" }}
         >
           <Upload className="h-3.5 w-3.5" />
           {uploading ? "Uploading…" : "Add subtitle (.srt/.vtt)"}

@@ -137,7 +137,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
           background: NAV_GRADIENT,
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
-          borderBottom: `1px solid rgba(var(--c-accent-rgb),0.18)`,
+          borderBottom: `1px solid rgba(212,175,55,0.18)`,
         }}
       >
         {/* Logo — the uploaded one when Admin > Site Content has set
@@ -162,7 +162,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
         {/* Desktop menu */}
         <div
           className="hidden items-center gap-0.5 rounded-full px-1.5 py-1.5 lg:flex"
-          style={{ background: "rgba(var(--c-text-rgb),0.06)" }}
+          style={{ background: "rgba(245,235,221,0.06)" }}
         >
           {topMenus.map((menu) => {
             // A menu with no `view` of its own (e.g. "Category") is a
@@ -179,21 +179,21 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                   <button
                     className="flex items-center gap-1 rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-white/10"
                     style={{
-                      color: activeView === "category" ? COLORS.gold : "rgba(var(--c-text-rgb),0.82)",
-                      background: activeView === "category" ? "rgba(var(--c-accent-rgb),0.14)" : "transparent",
+                      color: activeView === "category" ? COLORS.gold : "rgba(245,235,221,0.82)",
+                      background: activeView === "category" ? "rgba(212,175,55,0.14)" : "transparent",
                     }}
                   >
                     {menu.label} <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                   {categoryMenuOpen && children.length > 0 && (
                     <div className="absolute left-0 top-full w-56 overflow-hidden rounded-xl pt-1">
-                      <div style={{ background: COLORS.blackSoft, border: `1px solid rgba(var(--c-accent-rgb),0.2)`, borderRadius: 12 }}>
+                      <div style={{ background: COLORS.blackSoft, border: `1px solid rgba(212,175,55,0.2)`, borderRadius: 12 }}>
                         {children.map((child) => (
                           <button
                             key={child.id}
                             onClick={() => handleMenuClick(child)}
                             className="block w-full px-4 py-2.5 text-left text-sm font-medium transition-colors hover:bg-white/10"
-                            style={{ color: "rgba(var(--c-text-rgb),0.85)" }}
+                            style={{ color: "rgba(245,235,221,0.85)" }}
                           >
                             {child.label}
                           </button>
@@ -212,8 +212,8 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                 onClick={() => handleMenuClick(menu)}
                 className="rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-white/10"
                 style={{
-                  color: isActive ? COLORS.gold : "rgba(var(--c-text-rgb),0.82)",
-                  background: isActive ? "rgba(var(--c-accent-rgb),0.14)" : "transparent",
+                  color: isActive ? COLORS.gold : "rgba(245,235,221,0.82)",
+                  background: isActive ? "rgba(212,175,55,0.14)" : "transparent",
                 }}
               >
                 {menu.label}
@@ -232,7 +232,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
           <div
             className="flex items-center overflow-hidden rounded-full transition-all duration-300 ease-out"
             style={{
-              border: `1px solid rgba(var(--c-accent-rgb),0.4)`,
+              border: `1px solid rgba(212,175,55,0.4)`,
               width: searchOpen ? 224 : 36,
               boxShadow: searchOpen ? "0 8px 24px -8px rgba(0,0,0,0.5)" : "none",
             }}
@@ -246,7 +246,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                 onNavigate?.("allVideos");
               }}
               className="flex h-9 w-9 flex-shrink-0 items-center justify-center"
-              style={{ color: searchOpen ? "rgba(var(--c-text-rgb),0.5)" : COLORS.cream, cursor: searchOpen ? "default" : "pointer" }}
+              style={{ color: searchOpen ? "rgba(245,235,221,0.5)" : COLORS.cream, cursor: searchOpen ? "default" : "pointer" }}
               aria-label="Search"
               tabIndex={searchOpen ? -1 : 0}
             >
@@ -316,7 +316,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               <button
                 onClick={() => setShowProfileMenu((v) => !v)}
                 className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border text-sm font-semibold"
-                style={{ borderColor: "rgba(var(--c-accent-rgb),0.4)", background: "rgba(var(--c-text-rgb),0.08)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(212,175,55,0.4)", background: "rgba(245,235,221,0.08)", color: COLORS.cream }}
               >
                 {profile.photo ? (
                   <img src={profile.photo} alt="" className="h-full w-full object-cover" />
@@ -353,7 +353,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((v) => !v)}
             className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full lg:hidden"
-            style={{ background: "rgba(var(--c-text-rgb),0.08)" }}
+            style={{ background: "rgba(245,235,221,0.08)" }}
           >
             <Menu
               className={`absolute h-5 w-5 transition-all duration-300 ${
@@ -398,7 +398,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                     onClick={() => setMobileCategoryOpen((v) => !v)}
                     className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-base font-medium transition-colors hover:bg-white/10"
                     style={{
-                      color: "rgba(var(--c-text-rgb),0.85)",
+                      color: "rgba(245,235,221,0.85)",
                       opacity: menuOpen ? 1 : 0,
                       transform: menuOpen ? "translateX(0)" : "translateX(24px)",
                       transitionProperty: "opacity, transform, background-color, color",
@@ -410,13 +410,13 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${mobileCategoryOpen ? "rotate-180" : ""}`} />
                   </button>
                   {mobileCategoryOpen && children.length > 0 && (
-                    <div className="ml-3 flex flex-col gap-1 border-l pl-3" style={{ borderColor: "rgba(var(--c-accent-rgb),0.25)" }}>
+                    <div className="ml-3 flex flex-col gap-1 border-l pl-3" style={{ borderColor: "rgba(212,175,55,0.25)" }}>
                       {children.map((child) => (
                         <button
                           key={child.id}
                           onClick={() => handleMenuClick(child)}
                           className="rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
-                          style={{ color: "rgba(var(--c-text-rgb),0.75)" }}
+                          style={{ color: "rgba(245,235,221,0.75)" }}
                         >
                           {child.label}
                         </button>
@@ -434,8 +434,8 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                 onClick={() => handleMenuClick(menu)}
                 className="flex items-center justify-between rounded-xl px-4 py-3.5 text-base font-medium transition-colors hover:bg-white/10"
                 style={{
-                  color: isActive ? COLORS.gold : "rgba(var(--c-text-rgb),0.85)",
-                  background: isActive ? "rgba(var(--c-accent-rgb),0.12)" : "transparent",
+                  color: isActive ? COLORS.gold : "rgba(245,235,221,0.85)",
+                  background: isActive ? "rgba(212,175,55,0.12)" : "transparent",
                   opacity: menuOpen ? 1 : 0,
                   transform: menuOpen ? "translateX(0)" : "translateX(24px)",
                   transitionProperty: "opacity, transform, background-color, color",
@@ -459,10 +459,10 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
         >
           {isLoggedIn ? (
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: "rgba(var(--c-text-rgb),0.08)" }}>
+              <div className="flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: "rgba(245,235,221,0.08)" }}>
                 <div
                   className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border text-sm font-semibold"
-                  style={{ borderColor: "rgba(var(--c-accent-rgb),0.4)", color: COLORS.cream }}
+                  style={{ borderColor: "rgba(212,175,55,0.4)", color: COLORS.cream }}
                 >
                   {profile.photo ? (
                     <img src={profile.photo} alt="" className="h-full w-full object-cover" />
@@ -472,14 +472,14 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium" style={{ color: COLORS.cream }}>{profile.name || "Signed in"}</p>
-                  <p className="truncate text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{profile.email}</p>
+                  <p className="truncate text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>{profile.email}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => { onNavigate?.("manageProfile"); setMenuOpen(false); }}
                 className="rounded-full px-4 py-2.5 text-sm font-medium"
-                style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
               >
                 Manage Profile
               </button>
@@ -488,7 +488,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                   type="button"
                   onClick={() => { openFamilyPicker(); setMenuOpen(false); }}
                   className="rounded-full px-4 py-2.5 text-sm font-medium"
-                  style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                  style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                 >
                   Switch account
                 </button>
@@ -497,7 +497,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                 type="button"
                 onClick={() => { onNavigate?.("history"); setMenuOpen(false); }}
                 className="rounded-full px-4 py-2.5 text-sm font-medium"
-                style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
               >
                 Watch History
               </button>
@@ -506,7 +506,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                   type="button"
                   onClick={() => { onNavigate?.("subscription"); setMenuOpen(false); }}
                   className="rounded-full px-4 py-2.5 text-sm font-medium"
-                  style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                  style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                 >
                   Subscription Plans
                 </button>
@@ -516,7 +516,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                   type="button"
                   onClick={() => { onNavigate?.("referEarn"); setMenuOpen(false); }}
                   className="rounded-full px-4 py-2.5 text-sm font-medium"
-                  style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                  style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                 >
                   Refer &amp; Earn
                 </button>
@@ -525,7 +525,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                 type="button"
                 onClick={() => { onNavigate?.("help"); setMenuOpen(false); }}
                 className="rounded-full px-4 py-2.5 text-sm font-medium"
-                style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
               >
                 Help Center
               </button>
@@ -537,7 +537,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                     type="button"
                     onClick={() => { onNavigate?.("myVideos"); setMenuOpen(false); }}
                     className="rounded-full px-4 py-2.5 text-sm font-medium"
-                    style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                    style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                   >
                     My Video List
                   </button>
@@ -546,7 +546,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                     type="button"
                     onClick={() => { onNavigate?.("myBookings"); setMenuOpen(false); }}
                     className="rounded-full px-4 py-2.5 text-sm font-medium"
-                    style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                    style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                   >
                     My Bookings
                   </button>
@@ -555,7 +555,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                       type="button"
                       onClick={() => { onNavigate?.("myLiveStreams"); setMenuOpen(false); }}
                       className="rounded-full px-4 py-2.5 text-sm font-medium"
-                      style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                      style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                     >
                       My Live Events
                     </button>
@@ -565,7 +565,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                     type="button"
                     onClick={() => { onNavigate?.("revenue"); setMenuOpen(false); }}
                     className="rounded-full px-4 py-2.5 text-sm font-medium"
-                    style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                    style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                   >
                     Revenue
                   </button>
@@ -575,7 +575,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                     type="button"
                     onClick={() => { onNavigate?.("eventEnquiry"); setMenuOpen(false); }}
                     className="rounded-full px-4 py-2.5 text-sm font-medium"
-                    style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
+                    style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
                   >
                     Event Listing Enquiry
                   </button>
@@ -589,7 +589,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                   setMenuOpen(false);
                 }}
                 className="rounded-full px-4 py-2.5 text-sm font-medium"
-                style={{ border: "1px solid rgba(var(--c-text-rgb),0.2)", color: "rgba(var(--c-text-rgb),0.7)" }}
+                style={{ border: "1px solid rgba(245,235,221,0.2)", color: "rgba(245,235,221,0.7)" }}
               >
                 Log out
               </button>
@@ -625,7 +625,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
       {organiserRequestSubmitted && (
         <div
           className="fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium"
-          style={{ background: COLORS.gold, color: "var(--c-panel-deep)" }}
+          style={{ background: COLORS.gold, color: "#0a0104" }}
         >
           Request submitted — we'll be in touch soon.
         </div>
@@ -783,16 +783,7 @@ function LoginModal({ onClose }) {
           playsInline
         />
       )}
-      {/* Solid, not a translucent scrim: the login screen sits on the site's
-          own background colour, with nothing showing through — no video, no
-          dimmed page behind it. It follows the palette, so it changes with
-          the rest of the site and reverts with it.
-
-          TO PUT A BACKDROP VIDEO BACK: drop a file in src/assets/LoginVideo/
-          AND make this translucent again, e.g.
-          background: "rgba(var(--c-panel-deep-rgb),0.72)". While this is
-          solid, any video in that folder is loaded but never seen. */}
-      <div className="fixed inset-0" style={{ background: COLORS.black }} />
+      <div className="fixed inset-0" style={{ background: "rgba(10,1,4,0.72)" }} />
 
       <div className="relative z-10 flex min-h-full items-center justify-center p-4">
       <div
@@ -800,7 +791,7 @@ function LoginModal({ onClose }) {
         // the city dropdown's "city — state" rows were cramped into
         // 384px. Login and the OTP/forgot forms are short and stay put.
         className={`w-full rounded-2xl p-6 ${mode === "register" ? "max-w-md sm:p-7" : "max-w-sm"}`}
-        style={{ background: COLORS.blackSoft, border: `1px solid rgba(var(--c-accent-rgb),0.2)` }}
+        style={{ background: COLORS.blackSoft, border: `1px solid rgba(212,175,55,0.2)` }}
       >
         <h2 className="mb-1 text-xl font-semibold" style={{ color: COLORS.cream }}>
           {mode === "login" ? "Log in to THEOMY"
@@ -808,7 +799,7 @@ function LoginModal({ onClose }) {
             : mode === "otpLogin" ? "Log in with OTP"
             : "Create your account"}
         </h2>
-        <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
+        <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
           {mode === "login" ? "Log in to continue browsing theomy."
             : mode === "forgot" ? "Enter your email and we'll send you a reset link."
             : mode === "otpLogin" ? "We'll send a verification code to your WhatsApp."
@@ -822,7 +813,7 @@ function LoginModal({ onClose }) {
                 type="button"
                 onClick={redirectToGoogleLogin}
                 className="flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium hover:bg-white/5"
-                style={{ borderColor: "rgba(var(--c-text-rgb),0.2)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(245,235,221,0.2)", color: COLORS.cream }}
               >
                 <GoogleMark className="h-4 w-4" /> Continue with Google
               </button>
@@ -830,16 +821,16 @@ function LoginModal({ onClose }) {
                 type="button"
                 onClick={redirectToFacebookLogin}
                 className="flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium hover:bg-white/5"
-                style={{ borderColor: "rgba(var(--c-text-rgb),0.2)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(245,235,221,0.2)", color: COLORS.cream }}
               >
                 <FacebookMark className="h-4 w-4" /> Continue with Facebook
               </button>
             </div>
 
             <div className="mb-4 flex items-center gap-3">
-              <div className="h-px flex-1" style={{ background: "rgba(var(--c-text-rgb),0.12)" }} />
-              <span className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>or</span>
-              <div className="h-px flex-1" style={{ background: "rgba(var(--c-text-rgb),0.12)" }} />
+              <div className="h-px flex-1" style={{ background: "rgba(245,235,221,0.12)" }} />
+              <span className="text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>or</span>
+              <div className="h-px flex-1" style={{ background: "rgba(245,235,221,0.12)" }} />
             </div>
           </>
         )}
@@ -854,7 +845,7 @@ function LoginModal({ onClose }) {
               disabled={otpLoginSent}
               onChange={(e) => setOtpLoginPhone(e.target.value)}
               className="rounded-lg border px-4 py-2.5 text-sm outline-none disabled:opacity-60"
-              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
             />
             {otpLoginSent && (
               <input
@@ -864,7 +855,7 @@ function LoginModal({ onClose }) {
                 onChange={(e) => setOtpLoginCode(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
                 className="rounded-lg border px-4 py-2.5 text-sm outline-none"
-                style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
               />
             )}
 
@@ -893,7 +884,7 @@ function LoginModal({ onClose }) {
           </div>
         ) : mode === "forgot" && forgotSent ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>
+            <p className="text-sm" style={{ color: "rgba(245,235,221,0.75)" }}>
               If an account exists for that email, a reset link has been sent. Check your inbox (and spam folder).
             </p>
             <button
@@ -923,7 +914,7 @@ function LoginModal({ onClose }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
-                style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
               />
             </label>
           )}
@@ -938,7 +929,7 @@ function LoginModal({ onClose }) {
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
                 className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
-                style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
               />
             </label>
           )}
@@ -953,7 +944,7 @@ function LoginModal({ onClose }) {
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
                 className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
-                style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
               />
             </label>
           )}
@@ -964,7 +955,7 @@ function LoginModal({ onClose }) {
                 type="button"
                 onClick={() => { setFormError(""); setOtpLoginPhone(""); setOtpLoginSent(false); setOtpLoginCode(""); setMode("otpLogin"); }}
                 className="text-xs font-medium hover:opacity-90"
-                style={{ color: "rgba(var(--c-text-rgb),0.55)" }}
+                style={{ color: "rgba(245,235,221,0.55)" }}
               >
                 Log in with OTP instead
               </button>
@@ -972,7 +963,7 @@ function LoginModal({ onClose }) {
                 type="button"
                 onClick={() => { setFormError(""); setMode("forgot"); }}
                 className="text-xs font-medium hover:opacity-90"
-                style={{ color: "rgba(var(--c-text-rgb),0.55)" }}
+                style={{ color: "rgba(245,235,221,0.55)" }}
               >
                 Forgot password?
               </button>
@@ -989,7 +980,7 @@ function LoginModal({ onClose }) {
                   type="button"
                   onClick={() => setCountryOpen((v) => !v)}
                   className="flex w-full items-center justify-between rounded-lg border px-4 py-2.5 text-left text-sm"
-                  style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+                  style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
                 >
                   {country}
                   <ChevronDown className={`h-4 w-4 transition-transform ${countryOpen ? "rotate-180" : ""}`} />
@@ -999,7 +990,7 @@ function LoginModal({ onClose }) {
                     <div className="fixed inset-0 z-10" onClick={() => setCountryOpen(false)} />
                     <div
                       className="absolute left-0 top-full z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-xl"
-                      style={{ background: COLORS.blackSoft, border: `1px solid rgba(var(--c-accent-rgb),0.25)` }}
+                      style={{ background: COLORS.blackSoft, border: `1px solid rgba(212,175,55,0.25)` }}
                     >
                       {COUNTRIES.map((c) => (
                         <button
@@ -1007,7 +998,7 @@ function LoginModal({ onClose }) {
                           type="button"
                           onClick={() => { setCountry(c); setCountryOpen(false); resetRegOtp(); }}
                           className="block w-full px-4 py-2 text-left text-sm hover:bg-white/10"
-                          style={{ color: country === c ? COLORS.gold : "rgba(var(--c-text-rgb),0.85)" }}
+                          style={{ color: country === c ? COLORS.gold : "rgba(245,235,221,0.85)" }}
                         >
                           {c}
                         </button>
@@ -1020,7 +1011,7 @@ function LoginModal({ onClose }) {
               <label className="block">
                 <FieldLabel show>
                   Phone number{" "}
-                  <span style={{ color: "rgba(var(--c-text-rgb),0.35)" }}>
+                  <span style={{ color: "rgba(245,235,221,0.35)" }}>
                     {isIndia ? "(we send your OTP here)" : "(optional)"}
                   </span>
                 </FieldLabel>
@@ -1030,14 +1021,14 @@ function LoginModal({ onClose }) {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
-                  style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+                  style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
                 />
               </label>
 
               <label className="block">
                 <FieldLabel show>
                   Date of birth{" "}
-                  <span style={{ color: "rgba(var(--c-text-rgb),0.35)" }}>(used only for age-rated content)</span>
+                  <span style={{ color: "rgba(245,235,221,0.35)" }}>(used only for age-rated content)</span>
                 </FieldLabel>
                 <input
                   type="date"
@@ -1046,7 +1037,7 @@ function LoginModal({ onClose }) {
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
                   className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
-                  style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: dob ? COLORS.cream : "rgba(var(--c-text-rgb),0.4)", colorScheme: "dark" }}
+                  style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: dob ? COLORS.cream : "rgba(245,235,221,0.4)", colorScheme: "dark" }}
                 />
               </label>
 
@@ -1065,8 +1056,8 @@ function LoginModal({ onClose }) {
                   slot means registration itself needs no new field: the
                   claim runs on its own once the account exists. */}
               <label className="block">
-                <span className="mb-1 block text-[11px] font-medium" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
-                  Invite code <span style={{ color: "rgba(var(--c-text-rgb),0.35)" }}>(optional)</span>
+                <span className="mb-1 block text-[11px] font-medium" style={{ color: "rgba(245,235,221,0.55)" }}>
+                  Invite code <span style={{ color: "rgba(245,235,221,0.35)" }}>(optional)</span>
                 </span>
                 <input
                   type="text"
@@ -1080,7 +1071,7 @@ function LoginModal({ onClose }) {
                     else clearPendingReferralCode();
                   }}
                   className="w-full rounded-lg border px-4 py-2.5 text-sm uppercase outline-none"
-                  style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream, letterSpacing: "0.1em" }}
+                  style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream, letterSpacing: "0.1em" }}
                 />
               </label>
             </>
@@ -1088,7 +1079,7 @@ function LoginModal({ onClose }) {
 
           {mode === "register" && isIndia && regOtpSent && (
             <>
-              <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
+              <p className="text-xs" style={{ color: "rgba(245,235,221,0.6)" }}>
                 We sent a verification code to {email}.
               </p>
               <input
@@ -1098,13 +1089,13 @@ function LoginModal({ onClose }) {
                 onChange={(e) => setRegOtpCode(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
                 className="rounded-lg border px-4 py-2.5 text-sm outline-none"
-                style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
               />
               <button
                 type="button"
                 onClick={() => resetRegOtp()}
                 className="self-start text-xs hover:opacity-80"
-                style={{ color: "rgba(var(--c-text-rgb),0.5)" }}
+                style={{ color: "rgba(245,235,221,0.5)" }}
               >
                 Change details
               </button>
@@ -1165,7 +1156,7 @@ function LoginModal({ onClose }) {
 function FieldLabel({ show, children }) {
   if (!show) return null;
   return (
-    <span className="mb-1 block text-[11px] font-medium" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
+    <span className="mb-1 block text-[11px] font-medium" style={{ color: "rgba(245,235,221,0.55)" }}>
       {children}
     </span>
   );
@@ -1198,7 +1189,7 @@ function ProfileMenu({ profile, onPhotoChange, onClose, onNavigate, onLogout, ha
       <div className="fixed inset-0 z-40" onClick={onClose} />
       <div
         className="absolute right-0 top-11 z-50 w-56 rounded-xl p-4 shadow-xl"
-        style={{ background: COLORS.blackSoft, border: `1px solid rgba(var(--c-accent-rgb),0.2)` }}
+        style={{ background: COLORS.blackSoft, border: `1px solid rgba(212,175,55,0.2)` }}
       >
         <button
           type="button"
@@ -1307,11 +1298,11 @@ function ProfileMenu({ profile, onPhotoChange, onClose, onNavigate, onLogout, ha
             )}
           </>
         )}
-        <div className="border-t pt-3" style={{ borderColor: "rgba(var(--c-text-rgb),0.12)" }}>
+        <div className="border-t pt-3" style={{ borderColor: "rgba(245,235,221,0.12)" }}>
           <p className="text-sm font-medium" style={{ color: COLORS.cream }}>{profile.name || "—"}</p>
-          <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{profile.email || "—"}</p>
+          <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>{profile.email || "—"}</p>
           {profile.role && (
-            <span className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ background: "rgba(var(--c-accent-rgb),0.12)", color: COLORS.gold }}>
+            <span className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ background: "rgba(212,175,55,0.12)", color: COLORS.gold }}>
               {ROLE_DISPLAY_LABELS[profile.role] || profile.role}
             </span>
           )}
@@ -1323,7 +1314,7 @@ function ProfileMenu({ profile, onPhotoChange, onClose, onNavigate, onLogout, ha
             onClose();
           }}
           className="mt-3 block w-full border-t pt-3 text-left text-sm font-medium hover:opacity-80"
-          style={{ borderColor: "rgba(var(--c-text-rgb),0.12)", color: "rgba(var(--c-text-rgb),0.7)" }}
+          style={{ borderColor: "rgba(245,235,221,0.12)", color: "rgba(245,235,221,0.7)" }}
         >
           Log out
         </button>

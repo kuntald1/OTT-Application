@@ -1,35 +1,25 @@
 // ---------------------------------------------------------------------------
-// Shared palette for the public site. Every value below is a CSS custom
-// property, NOT a literal — the real colours live in ONE place, the :root
-// block at the top of index.css.
+// Shared "Theater" palette — applied across all three sections (Video
+// Streaming, Movies, Theater) so the whole site reads as one brand instead
+// of three differently-tinted demos.
 //
-// TO GO BACK TO THE ORIGINAL BURGUNDY/GOLD LOOK: change one attribute in
-// index.html, <html data-palette="carbon"> -> data-palette="curtain".
-// Nothing in this file or in any component needs editing. See index.css.
-//
-// The key names below are historical (burgundy, gold, cream) and are kept
-// on purpose so that none of the 60+ components importing them had to
-// change. Read them as roles, not as colours:
-//
-//   burgundy / brand   — the deep brand surface
-//   gold     / accent  — the one action colour (buttons, links, active state)
-//   black    / bg      — page background
-//   cream    / text    — body text and hairlines
-//
-// The admin panel does NOT use this file's colours and is unaffected.
+//   Burgundy  #7B1E2B  — primary (CTAs, active states, accent bars)
+//   Gold      #D4AF37  — secondary accent (ratings, highlights, dividers)
+//   Black     #111111  — dark surfaces / backgrounds
+//   Cream     #F5EBDD  — light text/background, warm off-white
 // ---------------------------------------------------------------------------
 
 export const COLORS = {
-  burgundy: "var(--c-brand)", // "Main burgundy" from the fabric analysis
-  burgundyLight: "var(--c-brand-lt)", // "Bright crimson reflection" — lit-fold highlight
-  burgundyMuted: "var(--c-nav)", // "Main deep wine" — used for the nav header
-  burgundyDark: "var(--c-bg-deep)", // "Dark shadow" — deep fold/shadow tone
-  shimmer: "var(--c-shimmer)", // "Silverish fabric reflection" — muted pink-red sheen
-  gold: "var(--c-accent)",
-  goldLight: "var(--c-accent-lt)",
-  black: "var(--c-bg)", // deep-wine base background, from the gradient's starting stop
-  blackSoft: "var(--c-bg-soft)",
-  cream: "var(--c-text)",
+  burgundy: "#73001E", // "Main burgundy" from the fabric analysis
+  burgundyLight: "#C80C3D", // "Bright crimson reflection" — lit-fold highlight
+  burgundyMuted: "#5E0018", // "Main deep wine" — used for the nav header
+  burgundyDark: "#240007", // "Dark shadow" — deep fold/shadow tone
+  shimmer: "#C45C75", // "Silverish fabric reflection" — muted pink-red sheen
+  gold: "#D4AF37",
+  goldLight: "#E8C171",
+  black: "#3D000D", // deep-wine base background, from the gradient's starting stop
+  blackSoft: "#4A0016",
+  cream: "#F5EBDD",
 };
 
 // Multi-stop gradient reproducing the actual curtain photo's transition —
@@ -49,7 +39,7 @@ export const NAV_GRADIENT = COLORS.burgundyMuted;
 // every primary button across the site. Gold, matching the reference
 // palette, with dark text (CTA_TEXT_COLOR) for contrast.
 export const CTA_GRADIENT = `linear-gradient(to bottom, ${COLORS.goldLight}, ${COLORS.gold})`;
-export const CTA_TEXT_COLOR = "var(--c-ink)";
+export const CTA_TEXT_COLOR = "#241014";
 
 // Height for all three Hero sections — shrunk from full-viewport (h-screen)
 // so the Browse feed underneath is visibly peeking above the fold.

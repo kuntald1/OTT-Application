@@ -21,7 +21,7 @@ export default function GeoBreakdownTree({ data, colors, emptyLabel = "No revenu
   const [openCities, setOpenCities] = useState(() => new Set());
 
   if (!data || data.length === 0) {
-    return <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{emptyLabel}</p>;
+    return <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>{emptyLabel}</p>;
   }
 
   const toggleCountry = (country) => {
