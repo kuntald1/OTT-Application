@@ -60,8 +60,8 @@ export default function PageHero({ pageKey, theme }) {
     <section
       className={`relative w-full overflow-hidden ${HERO_HEIGHT_CLASS}`}
       style={{
-        fontFamily: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif",
-        boxShadow: "0 24px 60px -16px rgba(0,0,0,0.75), 0 0 40px -6px rgba(212,175,55,0.18)",
+        fontFamily: "var(--c-font)",
+        boxShadow: "0 24px 60px -16px rgba(0,0,0,0.75), 0 0 40px -6px rgba(var(--c-accent-rgb),0.18)",
       }}
     >
       {isVideoSequence && (
@@ -127,7 +127,7 @@ export default function PageHero({ pageKey, theme }) {
               {displayHeadline}
             </h1>
             {displaySubtext && (
-              <p className="mt-4 max-w-xl text-base leading-relaxed" style={{ color: "rgba(245,235,221,0.75)" }}>
+              <p className="mt-4 max-w-xl text-base leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>
                 {displaySubtext}
               </p>
             )}

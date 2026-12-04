@@ -24,7 +24,7 @@ export default function EventDetailPage({ eventId, onBack, onNavigate }) {
   if (loading) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+        <p style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
       </div>
     );
   }
@@ -32,7 +32,7 @@ export default function EventDetailPage({ eventId, onBack, onNavigate }) {
   if (notFound || !event) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(245,235,221,0.7)" }}>
+        <p style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
           This event isn't available — it may not have been approved (yet), or the link is incorrect.
         </p>
       </div>
@@ -40,7 +40,7 @@ export default function EventDetailPage({ eventId, onBack, onNavigate }) {
   }
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -54,7 +54,7 @@ export default function EventDetailPage({ eventId, onBack, onNavigate }) {
         <div className="flex flex-col gap-6 sm:flex-row">
           <div
             className="flex-shrink-0 overflow-hidden rounded-xl"
-            style={{ width: 220, aspectRatio: "3/4", background: "rgba(245,235,221,0.05)" }}
+            style={{ width: 220, aspectRatio: "3/4", background: "rgba(var(--c-text-rgb),0.05)" }}
           >
             {event.poster_image_url && (
               <img src={event.poster_image_url} alt="" className="h-full w-full object-cover" />
@@ -64,14 +64,14 @@ export default function EventDetailPage({ eventId, onBack, onNavigate }) {
           <div className="flex-1">
             <span
               className="mb-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium"
-              style={{ background: "rgba(212,175,55,0.12)", color: COLORS.gold }}
+              style={{ background: "rgba(var(--c-accent-rgb),0.12)", color: COLORS.gold }}
             >
               {event.event_category}
             </span>
             <h1 className="text-3xl font-semibold leading-tight" style={{ color: COLORS.cream }}>{event.event_title}</h1>
-            <p className="mt-1 text-sm" style={{ color: "rgba(245,235,221,0.55)" }}>Presented by {event.org_name}</p>
+            <p className="mt-1 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>Presented by {event.org_name}</p>
 
-            <div className="mt-4 flex flex-col gap-2 text-sm" style={{ color: "rgba(245,235,221,0.75)" }}>
+            <div className="mt-4 flex flex-col gap-2 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" style={{ color: COLORS.gold }} /> {formatDate(event.proposed_date)}
               </div>
@@ -86,7 +86,7 @@ export default function EventDetailPage({ eventId, onBack, onNavigate }) {
             </div>
 
             {event.event_description && (
-              <p className="mt-5 text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.7)" }}>
+              <p className="mt-5 text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
                 {event.event_description}
               </p>
             )}

@@ -53,7 +53,7 @@ export default function FamilyPinSection() {
   };
 
   return (
-    <div className="mb-4 rounded-lg p-4" style={{ background: "rgba(245,235,221,0.03)", border: "1px solid rgba(245,235,221,0.08)" }}>
+    <div className="mb-4 rounded-lg p-4" style={{ background: "rgba(var(--c-text-rgb),0.03)", border: "1px solid rgba(var(--c-text-rgb),0.08)" }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-medium" style={{ color: COLORS.cream }}>
@@ -67,7 +67,7 @@ export default function FamilyPinSection() {
               </span>
             )}
           </p>
-          <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+          <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
             Needed to get back into your account from a family account. Forgot it? Contact support to reset it.
           </p>
         </div>
@@ -76,7 +76,7 @@ export default function FamilyPinSection() {
             type="button"
             onClick={() => { setEditing(true); setSaved(false); }}
             className="rounded-full px-4 py-1.5 text-xs font-semibold"
-            style={{ border: "1px solid rgba(212,175,55,0.4)", color: COLORS.gold }}
+            style={{ border: "1px solid rgba(var(--c-accent-rgb),0.4)", color: COLORS.gold }}
           >
             {pinSet ? "Change PIN" : "Set PIN"}
           </button>
@@ -91,16 +91,16 @@ export default function FamilyPinSection() {
         <div className="mt-4 flex flex-col gap-3">
           {pinSet && (
             <label className="block">
-              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Current PIN</span>
+              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Current PIN</span>
               <PinField value={current} onChange={setCurrent} onEnter={save} disabled={busy} ariaLabel="Current PIN" autoFocus />
             </label>
           )}
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>New PIN</span>
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>New PIN</span>
             <PinField value={next} onChange={setNext} onEnter={save} disabled={busy} ariaLabel="New PIN" autoFocus={!pinSet} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Confirm new PIN</span>
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Confirm new PIN</span>
             <PinField value={confirm} onChange={setConfirm} onEnter={save} disabled={busy} ariaLabel="Confirm new PIN" />
           </label>
           {error && <p className="text-xs font-medium" role="alert" style={{ color: "#f87171" }}>{error}</p>}
@@ -119,7 +119,7 @@ export default function FamilyPinSection() {
               onClick={() => { setEditing(false); reset(); }}
               disabled={busy}
               className="rounded-full px-4 py-2 text-xs font-medium disabled:opacity-50"
-              style={{ color: "rgba(245,235,221,0.5)" }}
+              style={{ color: "rgba(var(--c-text-rgb),0.5)" }}
             >
               Cancel
             </button>

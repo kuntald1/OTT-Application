@@ -106,7 +106,7 @@ function SendBox({ onSent }) {
               className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
               style={active
                 ? { background: COLORS.gold, color: CTA_TEXT_COLOR }
-                : { border: "1px solid rgba(245,235,221,0.2)", color: "rgba(245,235,221,0.7)" }}
+                : { border: "1px solid rgba(var(--c-text-rgb),0.2)", color: "rgba(var(--c-text-rgb),0.7)" }}
             >
               <Icon className="h-3.5 w-3.5" /> {c.label}
             </button>
@@ -124,7 +124,7 @@ function SendBox({ onSent }) {
           placeholder={isEmail ? "friend@example.com" : "Phone number with WhatsApp"}
           className="min-w-0 flex-1 rounded-lg px-4 py-3 text-sm outline-none"
           style={{
-            background: "rgba(0,0,0,0.25)", border: "1px solid rgba(245,235,221,0.15)",
+            background: "rgba(0,0,0,0.25)", border: "1px solid rgba(var(--c-text-rgb),0.15)",
             color: COLORS.cream,
           }}
         />
@@ -138,7 +138,7 @@ function SendBox({ onSent }) {
       </div>
 
       {!isEmail && (
-        <p className="mt-2 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+        <p className="mt-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
           Indian numbers need no country code. For anywhere else, start with +.
         </p>
       )}
@@ -169,7 +169,7 @@ export default function ReferEarnPage({ onBack }) {
   }, []);
 
   const shell = (children) => (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-2xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button" onClick={onBack}
@@ -184,7 +184,7 @@ export default function ReferEarnPage({ onBack }) {
   );
 
   if (loading) {
-    return shell(<p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>Loading…</p>);
+    return shell(<p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>Loading…</p>);
   }
   if (!data) {
     return shell(
@@ -206,7 +206,7 @@ export default function ReferEarnPage({ onBack }) {
       <h1 className="mb-1 flex items-center gap-2 text-3xl font-semibold" style={{ color: COLORS.cream }}>
         <Gift className="h-7 w-7" style={{ color: COLORS.gold }} /> Refer &amp; Earn
       </h1>
-      <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+      <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
         Share your invite. When a friend joins with it and takes their first subscription, you get{" "}
         <strong style={{ color: COLORS.gold }}>{data.referrer_reward_points} points</strong> and they get{" "}
         <strong style={{ color: COLORS.gold }}>{data.referred_reward_points}</strong>. Points come straight
@@ -214,8 +214,8 @@ export default function ReferEarnPage({ onBack }) {
       </p>
 
       {/* ----------------------------------------------------- the code */}
-      <div className="mb-4 p-6 text-center" style={{ ...card, border: `1px solid ${COLORS.gold}55` }}>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: "rgba(245,235,221,0.55)" }}>
+      <div className="mb-4 p-6 text-center" style={{ ...card, border: `1px solid rgba(var(--c-accent-rgb),0.33)` }}>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
           Your invite code
         </p>
         <p className="mb-4 text-4xl font-bold" style={{ color: COLORS.gold, letterSpacing: "0.25em" }}>
@@ -225,7 +225,7 @@ export default function ReferEarnPage({ onBack }) {
           <CopyButton value={data.code} label="Copy code" />
           <CopyButton value={data.share_url} label="Copy link" />
         </div>
-        <p className="mt-4 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+        <p className="mt-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
           Good until {fmtDate(data.expires_at)}. After that you'll be given a fresh code here, and this
           one stops working.
         </p>
@@ -236,7 +236,7 @@ export default function ReferEarnPage({ onBack }) {
         <p className="mb-1 flex items-center gap-2 text-base font-semibold" style={{ color: COLORS.cream }}>
           <Share2 className="h-4 w-4" style={{ color: COLORS.gold }} /> Send it to someone
         </p>
-        <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+        <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
           We'll send them the invite with your name on it. Tapping the link opens the sign-up form with
           your code already filled in.
         </p>
@@ -254,14 +254,14 @@ export default function ReferEarnPage({ onBack }) {
           <div key={step} className="mb-3 flex gap-3 last:mb-0">
             <span
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-              style={{ background: "rgba(212,175,55,0.15)", color: COLORS.gold }}
+              style={{ background: "rgba(var(--c-accent-rgb),0.15)", color: COLORS.gold }}
             >
               {i + 1}
             </span>
-            <p className="text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.75)" }}>{step}</p>
+            <p className="text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>{step}</p>
           </div>
         ))}
-        <p className="mt-4 text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.45)" }}>
+        <p className="mt-4 text-xs leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
           Nothing is credited for sharing or for signing up on its own — the subscription is what pays.
           An invite works once per person, and not for anyone who has subscribed to theomy before.
         </p>
@@ -283,12 +283,12 @@ export default function ReferEarnPage({ onBack }) {
                  style={{ color: s.accent ? COLORS.gold : COLORS.cream, fontVariantNumeric: "tabular-nums" }}>
                 {s.value}
               </p>
-              <p className="mt-1 text-[11px]" style={{ color: "rgba(245,235,221,0.5)" }}>{s.label}</p>
+              <p className="mt-1 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{s.label}</p>
             </div>
           ))}
         </div>
         {data.signed_up === 0 && (
-          <p className="mt-4 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+          <p className="mt-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
             No one has joined with your code yet. Send it to a friend who'd enjoy a play.
           </p>
         )}

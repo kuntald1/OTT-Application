@@ -52,7 +52,7 @@ export default function PersonAutocomplete({ value, onChange, onSelect, placehol
       {open && suggestions.length > 0 && (
         <div
           className="absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg"
-          style={{ background: "#150307", border: "1px solid rgba(212,175,55,0.3)" }}
+          style={{ background: "var(--c-panel)", border: "1px solid rgba(var(--c-accent-rgb),0.3)" }}
         >
           {suggestions.map((p) => (
             <button
@@ -61,11 +61,11 @@ export default function PersonAutocomplete({ value, onChange, onSelect, placehol
               onMouseDown={(e) => e.preventDefault()} // keeps the input's onBlur from firing before this click registers
               onClick={() => handlePick(p)}
               className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-white/5"
-              style={{ color: "#f5ebdd" }}
+              style={{ color: "var(--c-text)" }}
             >
               {p.photo_url && <img src={p.photo_url} alt="" className="h-6 w-6 rounded-full object-cover" />}
               <span className="truncate">{p.name}</span>
-              {p.occupation && <span className="ml-auto flex-shrink-0 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>{p.occupation}</span>}
+              {p.occupation && <span className="ml-auto flex-shrink-0 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>{p.occupation}</span>}
             </button>
           ))}
         </div>

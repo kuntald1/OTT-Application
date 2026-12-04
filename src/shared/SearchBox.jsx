@@ -14,9 +14,9 @@ export default function SearchBox({ value, onChange, placeholder, className = ""
   return (
     <div
       className={`flex items-center gap-2 rounded-full px-4 ${className}`}
-      style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(212,175,55,0.3)" }}
+      style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(var(--c-accent-rgb),0.3)" }}
     >
-      <Search className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(245,235,221,0.45)" }} />
+      <Search className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(var(--c-text-rgb),0.45)" }} />
       <input
         type="text"
         value={value}
@@ -33,7 +33,7 @@ export default function SearchBox({ value, onChange, placeholder, className = ""
           aria-label="Clear search"
           className="flex-shrink-0 hover:opacity-80"
         >
-          <X className="h-3.5 w-3.5" style={{ color: "rgba(245,235,221,0.6)" }} />
+          <X className="h-3.5 w-3.5" style={{ color: "rgba(var(--c-text-rgb),0.6)" }} />
         </button>
       )}
     </div>

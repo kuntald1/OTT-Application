@@ -132,7 +132,7 @@ export default function TicketBookingPanel({ enquiryId, isLoggedIn, onRequestLog
         name: "theomy",
         description: `${order.event_title} — ${order.tier_name} x${order.quantity}`,
         order_id: order.razorpay_order_id,
-        theme: { color: "#D4AF37" },
+        theme: { color: "var(--c-accent)" },
         handler: async (response) => {
           try {
             const confirmed = await verifyTicketBookingPayment({
@@ -169,16 +169,16 @@ export default function TicketBookingPanel({ enquiryId, isLoggedIn, onRequestLog
     return (
       <div
         className="mt-4 rounded-xl p-4"
-        style={{ background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.3)" }}
+        style={{ background: "rgba(var(--c-accent-rgb),0.08)", border: "1px solid rgba(var(--c-accent-rgb),0.3)" }}
       >
         <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>Booking confirmed</p>
-        <p className="mt-1 text-sm" style={{ color: "rgba(245,235,221,0.7)" }}>
+        <p className="mt-1 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
           {booked.quantity} × {booked.tier_name} · ₹{Number(booked.amount).toLocaleString("en-IN")}
         </p>
         <p className="mt-3 text-lg font-bold tracking-widest" style={{ color: COLORS.gold }}>
           {booked.booking_reference}
         </p>
-        <p className="mt-2 text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>
+        <p className="mt-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
           Sent to you on WhatsApp and email. Show the QR code from My Bookings at the venue.
         </p>
       </div>
@@ -198,15 +198,15 @@ export default function TicketBookingPanel({ enquiryId, isLoggedIn, onRequestLog
               disabled={t.sold_out}
               className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm"
               style={{
-                background: chosen ? "rgba(212,175,55,0.14)" : "rgba(255,255,255,0.04)",
-                border: `1px solid ${chosen ? "rgba(212,175,55,0.5)" : "transparent"}`,
+                background: chosen ? "rgba(var(--c-accent-rgb),0.14)" : "rgba(255,255,255,0.04)",
+                border: `1px solid ${chosen ? "rgba(var(--c-accent-rgb),0.5)" : "transparent"}`,
                 opacity: t.sold_out ? 0.45 : 1,
                 cursor: t.sold_out ? "not-allowed" : "pointer",
               }}
             >
               <span>
                 <span style={{ color: COLORS.cream }}>{t.tier_name}</span>
-                <span className="ml-2 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+                <span className="ml-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                   {t.sold_out
                     ? "Sold out"
                     : t.available <= 10
@@ -223,7 +223,7 @@ export default function TicketBookingPanel({ enquiryId, isLoggedIn, onRequestLog
       {selectedTier && (
         <div className="mt-4 rounded-xl p-4" style={{ background: "rgba(255,255,255,0.04)" }}>
           <div className="flex items-center justify-between">
-            <span className="text-sm" style={{ color: "rgba(245,235,221,0.7)" }}>How many?</span>
+            <span className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>How many?</span>
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -248,7 +248,7 @@ export default function TicketBookingPanel({ enquiryId, isLoggedIn, onRequestLog
           </div>
 
           <div className="mt-3 flex items-center justify-between">
-            <span className="text-sm" style={{ color: "rgba(245,235,221,0.7)" }}>Total</span>
+            <span className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Total</span>
             <span className="text-lg font-semibold" style={{ color: COLORS.gold }}>
               ₹{total.toLocaleString("en-IN")}
             </span>
@@ -259,7 +259,7 @@ export default function TicketBookingPanel({ enquiryId, isLoggedIn, onRequestLog
             onClick={handleBook}
             disabled={buying}
             className="mt-4 w-full rounded-lg py-2.5 text-sm font-semibold"
-            style={{ background: COLORS.gold, color: "#1a0a0f", opacity: buying ? 0.6 : 1 }}
+            style={{ background: COLORS.gold, color: "var(--c-panel)", opacity: buying ? 0.6 : 1 }}
           >
             {buying
               ? "Opening checkout…"

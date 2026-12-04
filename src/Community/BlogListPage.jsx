@@ -10,7 +10,7 @@ import CreateBlogModal from "./CreateBlogModal";
 // decision. Colour carries the same meaning as everywhere else in the
 // admin panel: gold = waiting on us, green = live, red = turned down.
 const STATUS_BADGE = {
-  pending: { label: "Awaiting review", color: COLORS.gold, bg: "rgba(212,175,55,0.14)" },
+  pending: { label: "Awaiting review", color: COLORS.gold, bg: "rgba(var(--c-accent-rgb),0.14)" },
   published: { label: "Published", color: "#6FCF97", bg: "rgba(111,207,151,0.14)" },
   rejected: { label: "Not published", color: "#f87171", bg: "rgba(248,113,113,0.14)" },
 };
@@ -81,7 +81,7 @@ export default function BlogListPage({ onBack, onOpenPost, onNavigate, startWrit
     new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-4xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -95,7 +95,7 @@ export default function BlogListPage({ onBack, onOpenPost, onNavigate, startWrit
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>Blog</h1>
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
               {loading
                 ? "Loading…"
                 : needle
@@ -149,12 +149,12 @@ export default function BlogListPage({ onBack, onOpenPost, onNavigate, startWrit
                         >
                           {badge.label}
                         </span>
-                        <span className="text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+                        <span className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
                           {formatDate(post.published_at)}
                         </span>
                       </div>
                       <p className="mt-2 font-semibold" style={{ color: COLORS.cream }}>{post.title}</p>
-                      <p className="mt-1 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>{post.excerpt}</p>
+                      <p className="mt-1 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{post.excerpt}</p>
                       {post.status === "rejected" && post.review_note && (
                         <p className="mt-3 text-sm" style={{ color: "#f87171" }}>
                           <b>What needs changing:</b> {post.review_note}
@@ -181,7 +181,7 @@ export default function BlogListPage({ onBack, onOpenPost, onNavigate, startWrit
         )}
 
         {!loading && filtered.length === 0 ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
             {needle ? `No post matches "${query.trim()}".` : "No posts published yet."}
           </p>
         ) : (
@@ -190,17 +190,17 @@ export default function BlogListPage({ onBack, onOpenPost, onNavigate, startWrit
               <article
                 key={post.id}
                 className="overflow-hidden rounded-2xl"
-                style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}
+                style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}
               >
                 {post.cover_image_url && (
                   <img src={post.cover_image_url} alt="" className="h-40 w-full object-cover" />
                 )}
                 <div className="p-6">
-                  <p className="text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>{formatDate(post.published_at)}</p>
+                  <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>{formatDate(post.published_at)}</p>
                   <h2 className="mt-2 text-lg font-semibold leading-snug" style={{ color: COLORS.cream }}>{post.title}</h2>
                   <p className="mt-1 text-xs" style={{ color: COLORS.gold }}>{post.author_name}</p>
-                  <p className="mt-2 text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.65)" }}>{post.excerpt}</p>
-                  <div className="mt-3 flex items-center gap-4 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>
+                  <p className="mt-2 text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>{post.excerpt}</p>
+                  <div className="mt-3 flex items-center gap-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                     <span className="flex items-center gap-1"><Heart className="h-3.5 w-3.5" /> {post.likes_count || 0}</span>
                     <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> {post.comment_count || 0}</span>
                   </div>

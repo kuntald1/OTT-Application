@@ -100,40 +100,40 @@ export default function CreateBlogModal({ post = null, onClose, onSubmitted }) {
   };
 
   const inputStyle = {
-    borderColor: "rgba(245,235,221,0.15)",
-    background: "rgba(245,235,221,0.05)",
+    borderColor: "rgba(var(--c-text-rgb),0.15)",
+    background: "rgba(var(--c-text-rgb),0.05)",
     color: COLORS.cream,
   };
   const labelClass = "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide";
-  const labelStyle = { color: "rgba(245,235,221,0.5)" };
+  const labelStyle = { color: "rgba(var(--c-text-rgb),0.5)" };
 
   return (
     // Scrollable overlay with the card centred only while it fits — the
     // body field makes this form tall, and a dead-centred card in a
     // fixed layer gets clipped at both ends on a laptop.
-    <div className="fixed inset-0 z-[70] overflow-y-auto" style={{ background: "rgba(10,1,4,0.82)" }}>
+    <div className="fixed inset-0 z-[70] overflow-y-auto" style={{ background: "rgba(var(--c-panel-deep-rgb),0.82)" }}>
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           className="w-full max-w-2xl rounded-2xl p-6 sm:p-7"
-          style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.25)" }}
+          style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}
         >
           <div className="mb-1 flex items-start justify-between gap-4">
             <h2 className="text-xl font-semibold" style={{ color: COLORS.cream }}>
               {done ? "Sent for review" : editing ? "Edit your post" : "Write a blog post"}
             </h2>
             <button type="button" onClick={onClose} aria-label="Close" className="hover:opacity-80">
-              <X className="h-5 w-5" style={{ color: "rgba(245,235,221,0.6)" }} />
+              <X className="h-5 w-5" style={{ color: "rgba(var(--c-text-rgb),0.6)" }} />
             </button>
           </div>
 
           {done ? (
             <>
-              <p className="mt-3 text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.7)" }}>
+              <p className="mt-3 text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
                 Thank you — your post has gone to the theomy editors. They have been notified and
                 will publish it or write back with what needs changing. You'll get a WhatsApp and
                 an email either way.
               </p>
-              <p className="mt-3 text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.7)" }}>
+              <p className="mt-3 text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
                 Until then it sits under <b>Your posts</b> on the Blog page, where you can read it
                 back and keep editing it.
               </p>
@@ -151,7 +151,7 @@ export default function CreateBlogModal({ post = null, onClose, onSubmitted }) {
             </>
           ) : (
             <>
-              <p className="mb-5 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+              <p className="mb-5 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
                 {editing
                   ? "You can keep changing this until an editor publishes it. Saving a post that was turned down sends it back for review."
                   : "An editor reads every post before it goes on the site. Yours will appear once it's approved — we'll message you either way."}
@@ -167,12 +167,12 @@ export default function CreateBlogModal({ post = null, onClose, onSubmitted }) {
                       src={coverUrl}
                       alt="Cover preview"
                       className="h-20 w-32 rounded-lg object-cover"
-                      style={{ border: "1px solid rgba(212,175,55,0.3)" }}
+                      style={{ border: "1px solid rgba(var(--c-accent-rgb),0.3)" }}
                     />
                   ) : (
                     <div
                       className="flex h-20 w-32 items-center justify-center rounded-lg text-[11px]"
-                      style={{ border: "1px dashed rgba(245,235,221,0.2)", color: "rgba(245,235,221,0.35)" }}
+                      style={{ border: "1px dashed rgba(var(--c-text-rgb),0.2)", color: "rgba(var(--c-text-rgb),0.35)" }}
                     >
                       No cover
                     </div>
@@ -187,7 +187,7 @@ export default function CreateBlogModal({ post = null, onClose, onSubmitted }) {
                       <ImagePlus className="h-4 w-4" />
                       {coverUrl ? "Change cover image" : "Add cover image"}
                     </button>
-                    <p className="mt-1.5 text-[11px]" style={{ color: "rgba(245,235,221,0.35)" }}>
+                    <p className="mt-1.5 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.35)" }}>
                       Optional · JPEG, PNG or WEBP · up to {MAX_COVER_MB}MB
                     </p>
                   </div>
@@ -225,7 +225,7 @@ export default function CreateBlogModal({ post = null, onClose, onSubmitted }) {
                   className="w-full resize-y rounded-lg border px-4 py-2.5 text-sm outline-none"
                   style={inputStyle}
                 />
-                <span className="mt-1 block text-right text-[11px]" style={{ color: "rgba(245,235,221,0.35)" }}>
+                <span className="mt-1 block text-right text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.35)" }}>
                   {excerpt.length}/{MAX_EXCERPT}
                 </span>
               </label>
@@ -266,7 +266,7 @@ export default function CreateBlogModal({ post = null, onClose, onSubmitted }) {
                   type="button"
                   onClick={onClose}
                   className="text-sm font-medium hover:opacity-80"
-                  style={{ color: "rgba(245,235,221,0.55)" }}
+                  style={{ color: "rgba(var(--c-text-rgb),0.55)" }}
                 >
                   Cancel
                 </button>

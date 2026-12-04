@@ -19,12 +19,12 @@ import React from "react";
 
 const INPUT_CLASS = "w-full rounded-lg border px-3 py-2 text-sm outline-none";
 const INPUT_STYLE = {
-  borderColor: "rgba(245,235,221,0.15)",
-  background: "rgba(245,235,221,0.05)",
-  color: "#f5ebdd",
+  borderColor: "rgba(var(--c-text-rgb),0.15)",
+  background: "rgba(var(--c-text-rgb),0.05)",
+  color: "var(--c-text)",
 };
 const LABEL_CLASS = "mb-1 block text-[11px] font-semibold uppercase tracking-wide";
-const LABEL_STYLE = { color: "rgba(245,235,221,0.5)" };
+const LABEL_STYLE = { color: "rgba(var(--c-text-rgb),0.5)" };
 
 // <input type="datetime-local"> speaks "YYYY-MM-DDTHH:mm" in the
 // BROWSER's timezone, while the API speaks UTC ISO. These two convert
@@ -99,7 +99,7 @@ export function liveEventFormError(form) {
   return null;
 }
 
-export default function LiveEventFields({ values, onChange, dropdownBg = "#150307" }) {
+export default function LiveEventFields({ values, onChange, dropdownBg = "var(--c-panel)" }) {
   const set = (key) => (e) => onChange({ ...values, [key]: e.target.value });
   const isPaid = values.monetization_type === "pay_per_stream";
   const optionStyle = { background: dropdownBg };
@@ -133,7 +133,7 @@ export default function LiveEventFields({ values, onChange, dropdownBg = "#15030
             <option value="both" style={optionStyle}>Both</option>
           </select>
           {isPaid && (
-            <p className="mt-1 text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
+            <p className="mt-1 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
               A paid show isn't tied to a plan, so it's listed in both sections.
             </p>
           )}
@@ -196,7 +196,7 @@ export default function LiveEventFields({ values, onChange, dropdownBg = "#15030
         </div>
       </div>
 
-      <p className="text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
+      <p className="text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
         Leave both dates empty to keep the old behaviour — the event appears only once it's actually broadcasting.
         Set them to announce it in advance: it's listed from the promote date, showing the show time, but stays
         unplayable until the broadcast really starts.

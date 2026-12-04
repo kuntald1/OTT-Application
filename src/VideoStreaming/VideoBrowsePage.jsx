@@ -188,7 +188,7 @@ export default function VideoBrowsePage({ onOpenPerson, onNavigate, openVideoId 
   };
 
   return (
-    <div style={{ background: T.pageBg, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: T.pageBg, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className={`px-6 py-8 sm:px-10 ${NAV_CLEARANCE_CLASS}`}>
         {datedSpecials.map((sc) => (
           <GenreRow
@@ -604,7 +604,7 @@ function DetailModal({ card, closing, onClose, onOpenPerson, onNavigate }) {
               style={{
                 borderColor: saved ? COLORS.gold : "rgba(255,255,255,0.3)",
                 color: saved ? COLORS.gold : "#fff",
-                background: saved ? "rgba(212,175,55,0.12)" : "transparent",
+                background: saved ? "rgba(var(--c-accent-rgb),0.12)" : "transparent",
               }}
             >
               {saved ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
@@ -1177,7 +1177,7 @@ export function RealDetailModal({ card, closing, onClose, onNavigate, onSelectRe
         description: order.video_title,
         order_id: order.razorpay_order_id,
         prefill: { email: profile.email, contact: profile.phone || undefined },
-        theme: { color: "#D4AF37" },
+        theme: { color: "var(--c-accent)" },
         handler: async (response) => {
           try {
             await verifyVideoPurchasePayment({
@@ -1285,7 +1285,7 @@ export function RealDetailModal({ card, closing, onClose, onNavigate, onSelectRe
                     // video and the detail endpoint 404s — so this is the
                     // backstop that stops it falling through to "Subscribe
                     // to Watch", which would be both wrong and insulting.
-                    <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+                    <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
                       This video isn't available on this profile.
                     </p>
                   ) : video.access_reason === "purchase_required" ? (
@@ -1339,7 +1339,7 @@ export function RealDetailModal({ card, closing, onClose, onNavigate, onSelectRe
                     style={{
                       borderColor: saved ? COLORS.gold : "rgba(255,255,255,0.3)",
                       color: saved ? COLORS.gold : "#fff",
-                      background: saved ? "rgba(212,175,55,0.12)" : "transparent",
+                      background: saved ? "rgba(var(--c-accent-rgb),0.12)" : "transparent",
                     }}
                   >
                     {saved ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

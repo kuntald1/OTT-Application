@@ -15,9 +15,9 @@ import LiveEventFields, {
 // ---------------------------------------------------------------------------
 
 const STATUS_STYLES = {
-  idle: { bg: "rgba(245,235,221,0.08)", color: "rgba(245,235,221,0.6)" },
+  idle: { bg: "rgba(var(--c-text-rgb),0.08)", color: "rgba(var(--c-text-rgb),0.6)" },
   active: { bg: "rgba(111,207,151,0.15)", color: "#6FCF97" },
-  ended: { bg: "rgba(255,255,255,0.05)", color: "rgba(245,235,221,0.4)" },
+  ended: { bg: "rgba(255,255,255,0.05)", color: "rgba(var(--c-text-rgb),0.4)" },
 };
 
 function CopyableField({ label, value, secret }) {
@@ -33,13 +33,13 @@ function CopyableField({ label, value, secret }) {
 
   return (
     <div className="mb-2">
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>{label}</p>
-      <div className="flex items-center gap-2 rounded-lg px-3 py-2" style={{ background: "rgba(245,235,221,0.05)", border: "1px solid rgba(245,235,221,0.1)" }}>
+      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{label}</p>
+      <div className="flex items-center gap-2 rounded-lg px-3 py-2" style={{ background: "rgba(var(--c-text-rgb),0.05)", border: "1px solid rgba(var(--c-text-rgb),0.1)" }}>
         <code className="flex-1 truncate text-xs" style={{ color: COLORS.cream }}>
           {revealed ? value : "•".repeat(24)}
         </code>
         {secret && (
-          <button type="button" onClick={() => setRevealed((r) => !r)} style={{ color: "rgba(245,235,221,0.5)" }}>
+          <button type="button" onClick={() => setRevealed((r) => !r)} style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
             {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           </button>
         )}
@@ -81,7 +81,7 @@ export default function MyLiveStreamsPage({ onBack }) {
         <button type="button" onClick={onBack} className="mb-6 flex items-center gap-1.5 text-sm font-medium" style={{ color: COLORS.gold }}>
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
-        <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+        <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
           Live streaming isn't enabled for your account yet — ask an admin to turn it on.
         </p>
       </div>
@@ -193,7 +193,7 @@ export default function MyLiveStreamsPage({ onBack }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button type="button" onClick={onBack} className="mb-6 flex items-center gap-1.5 text-sm font-medium hover:opacity-80" style={{ color: COLORS.gold }}>
           <ArrowLeft className="h-4 w-4" /> Back
@@ -204,7 +204,7 @@ export default function MyLiveStreamsPage({ onBack }) {
             <h1 className="mb-1 flex items-center gap-2 text-2xl font-semibold" style={{ color: COLORS.cream }}>
               <Radio className="h-5 w-5" style={{ color: COLORS.gold }} /> My Live Events
             </h1>
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               Point OBS or similar broadcast software at the RTMP URL + Stream Key to go live.
             </p>
           </div>
@@ -219,14 +219,14 @@ export default function MyLiveStreamsPage({ onBack }) {
         </div>
 
         {showCreateForm && (
-          <div className="mb-6 rounded-xl p-5" style={{ background: "rgba(245,235,221,0.03)", border: "1px solid rgba(212,175,55,0.2)" }}>
+          <div className="mb-6 rounded-xl p-5" style={{ background: "rgba(var(--c-text-rgb),0.03)", border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Title"
               className="mb-2 w-full rounded-lg border px-3 py-2 text-sm outline-none"
-              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
             />
             <textarea
               value={description}
@@ -234,7 +234,7 @@ export default function MyLiveStreamsPage({ onBack }) {
               placeholder="Description (optional)"
               rows={2}
               className="mb-2 w-full rounded-lg border px-3 py-2 text-sm outline-none"
-              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
             />
             <LiveEventFields values={form} onChange={setForm} dropdownBg={COLORS.black} />
             <button
@@ -256,7 +256,7 @@ export default function MyLiveStreamsPage({ onBack }) {
             </p>
             <CopyableField label="RTMP URL" value={justCreated.rtmp_url} />
             <CopyableField label="Stream Key" value={justCreated.stream_key} secret />
-            <button type="button" onClick={() => setJustCreated(null)} className="mt-2 text-xs underline" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <button type="button" onClick={() => setJustCreated(null)} className="mt-2 text-xs underline" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               Dismiss
             </button>
           </div>
@@ -269,15 +269,15 @@ export default function MyLiveStreamsPage({ onBack }) {
         )}
 
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
         ) : streams.length === 0 ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No live events yet.</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No live events yet.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {streams.map((s) => {
               const style = STATUS_STYLES[s.status] || STATUS_STYLES.idle;
               return (
-                <div key={s.id} className="rounded-xl p-4" style={{ background: "rgba(245,235,221,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                <div key={s.id} className="rounded-xl p-4" style={{ background: "rgba(var(--c-text-rgb),0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
                   <div className="mb-2 flex items-center justify-between">
                     <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>{s.title}</p>
                     <span className="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize" style={{ background: style.bg, color: style.color }}>
@@ -302,7 +302,7 @@ export default function MyLiveStreamsPage({ onBack }) {
                       type="button"
                       onClick={() => openEdit(s)}
                       className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
-                      style={{ background: "rgba(245,235,221,0.06)", color: "rgba(245,235,221,0.7)" }}
+                      style={{ background: "rgba(var(--c-text-rgb),0.06)", color: "rgba(var(--c-text-rgb),0.7)" }}
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </button>
@@ -322,7 +322,7 @@ export default function MyLiveStreamsPage({ onBack }) {
                       onClick={() => setConfirmDeleteStream(s)}
                       disabled={busyId === s.id}
                       className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-50"
-                      style={{ background: "rgba(245,235,221,0.06)", color: "rgba(245,235,221,0.6)" }}
+                      style={{ background: "rgba(var(--c-text-rgb),0.06)", color: "rgba(var(--c-text-rgb),0.6)" }}
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Delete permanently
                     </button>
@@ -353,12 +353,12 @@ export default function MyLiveStreamsPage({ onBack }) {
         >
           <div
             className="w-full max-w-md rounded-xl p-5"
-            style={{ background: COLORS.black, border: "1px solid rgba(212,175,55,0.25)" }}
+            style={{ background: COLORS.black, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-base font-semibold" style={{ color: COLORS.cream }}>Edit live event</h3>
-              <button type="button" onClick={() => setEditingStream(null)} style={{ color: "rgba(245,235,221,0.5)" }}>
+              <button type="button" onClick={() => setEditingStream(null)} style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -368,7 +368,7 @@ export default function MyLiveStreamsPage({ onBack }) {
               onChange={(e) => setEditTitle(e.target.value)}
               placeholder="Title"
               className="mb-2 w-full rounded-lg border px-3 py-2 text-sm outline-none"
-              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
             />
             <textarea
               value={editDescription}
@@ -376,11 +376,11 @@ export default function MyLiveStreamsPage({ onBack }) {
               placeholder="Description (optional)"
               rows={2}
               className="mb-2 w-full rounded-lg border px-3 py-2 text-sm outline-none"
-              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
             />
             <LiveEventFields values={editForm} onChange={setEditForm} dropdownBg={COLORS.black} />
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setEditingStream(null)} className="rounded-full px-4 py-2 text-xs font-medium" style={{ color: "rgba(245,235,221,0.6)" }}>
+              <button type="button" onClick={() => setEditingStream(null)} className="rounded-full px-4 py-2 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
                 Cancel
               </button>
               <button

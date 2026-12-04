@@ -123,7 +123,12 @@ export default function AdminLayout({ currentAdmin, onLogout }) {
   };
 
   return (
-    <div style={{ background: COLORS.bg, minHeight: "100vh", fontFamily: "'Geist', -apple-system, sans-serif" }} className="flex">
+    // data-palette pins the admin panel to the ORIGINAL burgundy/gold
+    // values. A handful of components (ConfirmDialog, FilePreview, the
+    // person/subtitle form fields) are shared with the public site, which
+    // has moved to the new palette; this keeps them looking here exactly
+    // as they did before. Admin's own colours are literals and unaffected.
+    <div data-palette="curtain" style={{ background: COLORS.bg, minHeight: "100vh", fontFamily: "'Geist', -apple-system, sans-serif" }} className="flex">
       {/* Sidebar */}
       <aside
         className="flex w-56 flex-shrink-0 flex-col justify-between px-4 py-6"

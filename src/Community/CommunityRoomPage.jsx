@@ -102,7 +102,7 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
   if (loading) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+        <p style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
       </div>
     );
   }
@@ -110,13 +110,13 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
   if (notFound || !room) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(245,235,221,0.7)" }}>Room not found.</p>
+        <p style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Room not found.</p>
       </div>
     );
   }
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif" }} className="flex h-screen flex-col">
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)" }} className="flex h-screen flex-col">
       {/* Header */}
       <div className="flex-shrink-0 px-6 pb-4 pt-24 sm:px-10 sm:pt-28" style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
         <button
@@ -128,14 +128,14 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
         <h1 className="text-xl font-semibold" style={{ color: COLORS.cream }}>{room.title}</h1>
-        <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>Started by {room.created_by_name}</p>
+        <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Started by {room.created_by_name}</p>
       </div>
 
       {/* Message stream */}
       <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-10">
         <div className="mx-auto flex max-w-2xl flex-col gap-3">
           {room.posts.length === 0 && (
-            <p className="text-center text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No messages yet — say something to get the conversation started.</p>
+            <p className="text-center text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No messages yet — say something to get the conversation started.</p>
           )}
           {room.posts.map((post) => {
             const isMine = post.author_user_id === profile.id;
@@ -149,7 +149,7 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
                   style={
                     isMine
                       ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR, borderBottomRightRadius: 4 }
-                      : { background: COLORS.blackSoft, color: "rgba(245,235,221,0.9)", border: "1px solid rgba(255,255,255,0.08)", borderBottomLeftRadius: 4 }
+                      : { background: COLORS.blackSoft, color: "rgba(var(--c-text-rgb),0.9)", border: "1px solid rgba(255,255,255,0.08)", borderBottomLeftRadius: 4 }
                   }
                 >
                   {post.text}
@@ -162,14 +162,14 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
                   return (
                     <div key={r.id} className={`mt-1.5 flex flex-col ${replyIsMine ? "items-end" : "items-start"} ${isMine ? "mr-2" : "ml-6"}`}>
                       {!replyIsMine && (
-                        <span className="mb-0.5 text-[11px] font-medium" style={{ color: "rgba(212,175,55,0.7)" }}>{r.author_name}</span>
+                        <span className="mb-0.5 text-[11px] font-medium" style={{ color: "rgba(var(--c-accent-rgb),0.7)" }}>{r.author_name}</span>
                       )}
                       <div
                         className="max-w-[75%] rounded-xl px-3 py-2 text-xs"
                         style={
                           replyIsMine
-                            ? { background: "rgba(212,175,55,0.35)", color: COLORS.cream }
-                            : { background: "rgba(255,255,255,0.05)", color: "rgba(245,235,221,0.8)", border: "1px solid rgba(255,255,255,0.06)" }
+                            ? { background: "rgba(var(--c-accent-rgb),0.35)", color: COLORS.cream }
+                            : { background: "rgba(255,255,255,0.05)", color: "rgba(var(--c-text-rgb),0.8)", border: "1px solid rgba(255,255,255,0.06)" }
                         }
                       >
                         {r.text}
@@ -189,7 +189,7 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
                       onKeyDown={(e) => e.key === "Enter" && handleSendReply(post.id)}
                       placeholder="Reply…"
                       className="flex-1 rounded-full border px-3 py-1.5 text-xs outline-none"
-                      style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+                      style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
                     />
                     <button
                       type="button"
@@ -206,7 +206,7 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
                     type="button"
                     onClick={() => { setReplyingTo(post.id); setReplyText(""); }}
                     className="mt-1 text-[11px] hover:opacity-80"
-                    style={{ color: "rgba(245,235,221,0.4)" }}
+                    style={{ color: "rgba(var(--c-text-rgb),0.4)" }}
                   >
                     Reply
                   </button>
@@ -232,7 +232,7 @@ export default function CommunityRoomPage({ roomId, onBack, onNavigate }) {
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             placeholder="Type a message…"
             className="flex-1 rounded-full border px-4 py-2.5 text-sm outline-none"
-            style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+            style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
           />
           <button
             type="button"

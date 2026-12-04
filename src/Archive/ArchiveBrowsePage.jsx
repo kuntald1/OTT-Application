@@ -28,7 +28,7 @@ import { GenreRow, RealDetailModal } from "../VideoStreaming/VideoBrowsePage";
 // tone (old film stock) instead of the burgundy used elsewhere, since this
 // section is framed as archival/vintage footage.
 const ARCHIVE_BG = "#4A2A0A";
-const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, #6B4419 22%, #B8792E 38%, #D4A244 46%, #B8792E 54%, #6B4419 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
+const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, #6B4419 22%, #B8792E 38%, var(--c-accent) 46%, #B8792E 54%, #6B4419 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
 
 function hashStr(s) {
   let h = 0;
@@ -121,7 +121,7 @@ export default function ArchiveBrowsePage({ onNavigate, onOpenPerson }) {
         backgroundImage: ARCHIVE_TEXTURE,
         backgroundSize: "100% 700px",
         backgroundRepeat: "repeat-y",
-        fontFamily: "'Geist', -apple-system, sans-serif",
+        fontFamily: "var(--c-font)",
         minHeight: "100vh",
       }}
     >

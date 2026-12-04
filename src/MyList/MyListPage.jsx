@@ -50,27 +50,27 @@ export default function MyListPage({ onNavigate }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="px-6 pb-12 pt-24 sm:px-10 sm:pt-28">
         <h1 className="mb-2 text-3xl font-semibold" style={{ color: COLORS.cream }}>My List</h1>
-        <p className="mb-10 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+        <p className="mb-10 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
           Shows and plays you've saved to watch or book later.
         </p>
 
         {myList.length === 0 ? (
           <div
             className="flex flex-col items-center gap-4 rounded-2xl px-6 py-16 text-center"
-            style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.15)" }}
+            style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.15)" }}
           >
             <div
               className="flex h-14 w-14 items-center justify-center rounded-full"
-              style={{ background: "rgba(212,175,55,0.12)" }}
+              style={{ background: "rgba(var(--c-accent-rgb),0.12)" }}
             >
               <Bookmark className="h-6 w-6" style={{ color: COLORS.gold }} />
             </div>
             <div>
               <p className="text-lg font-semibold" style={{ color: COLORS.cream }}>Nothing saved yet</p>
-              <p className="mt-1 max-w-sm text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+              <p className="mt-1 max-w-sm text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
                 Browse Video Streaming, Movies, Theater, or Heritage and tap the + on any title to add it here.
               </p>
             </div>
@@ -91,7 +91,7 @@ export default function MyListPage({ onNavigate }) {
               <section key={key} className="mb-12 last:mb-0">
                 <div className="mb-4 flex items-baseline gap-3">
                   <h2 className="text-lg font-semibold" style={{ color: COLORS.cream }}>{label}</h2>
-                  <span className="text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+                  <span className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
                     {items.length} saved · {blurb}
                   </span>
                 </div>
@@ -123,7 +123,7 @@ export default function MyListPage({ onNavigate }) {
                         className="mt-2.5 block w-full text-left"
                       >
                         <p className="truncate text-sm font-medium" style={{ color: COLORS.cream }}>{item.title}</p>
-                        <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>{item.meta}</p>
+                        <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{item.meta}</p>
                       </button>
                     </div>
                   ))}

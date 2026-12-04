@@ -35,7 +35,7 @@ export default function ResetPasswordPage({ token, onDone }) {
     >
       <div
         className="w-full max-w-sm rounded-2xl p-6"
-        style={{ background: "rgba(245,235,221,0.04)", border: `1px solid rgba(212,175,55,0.2)` }}
+        style={{ background: "rgba(var(--c-text-rgb),0.04)", border: `1px solid rgba(var(--c-accent-rgb),0.2)` }}
       >
         <h1 className="mb-1 text-xl font-semibold" style={{ color: COLORS.cream }}>
           Reset your password
@@ -43,7 +43,7 @@ export default function ResetPasswordPage({ token, onDone }) {
 
         {success ? (
           <>
-            <p className="mb-4 mt-2 text-sm" style={{ color: "rgba(245,235,221,0.7)" }}>
+            <p className="mb-4 mt-2 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
               Your password has been reset. You can now log in with your new password.
             </p>
             <button
@@ -56,7 +56,7 @@ export default function ResetPasswordPage({ token, onDone }) {
           </>
         ) : (
           <>
-            <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               Choose a new password for your theomy account.
             </p>
 
@@ -67,7 +67,7 @@ export default function ResetPasswordPage({ token, onDone }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="rounded-lg border px-4 py-2.5 text-sm outline-none"
-                style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
               />
               <input
                 type="password"
@@ -75,7 +75,7 @@ export default function ResetPasswordPage({ token, onDone }) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="rounded-lg border px-4 py-2.5 text-sm outline-none"
-                style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
               />
 
               {confirmPassword && password !== confirmPassword && (

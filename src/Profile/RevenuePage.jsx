@@ -25,7 +25,7 @@ import GeoBreakdownTree from "../shared/GeoBreakdownTree";
 // ---------------------------------------------------------------------------
 
 const STATUS_STYLES = {
-  pending: { bg: "rgba(212,175,55,0.15)", color: "#D4AF37" },
+  pending: { bg: "rgba(var(--c-accent-rgb),0.15)", color: "var(--c-accent)" },
   approved: { bg: "rgba(111,207,151,0.15)", color: "#6FCF97" },
   paid: { bg: "rgba(111,207,151,0.15)", color: "#6FCF97" },
   rejected: { bg: "rgba(248,113,113,0.15)", color: "#f87171" },
@@ -33,7 +33,7 @@ const STATUS_STYLES = {
 
 // Fixed palette so a video/country keeps the same slice color across
 // re-renders (Object.values order can shift as new data streams in).
-const PIE_COLORS = ["#D4AF37", "#6FCF97", "#5B9BD5", "#E07B39", "#B76BD4", "#E0577B", "rgba(245,235,221,0.3)"];
+const PIE_COLORS = ["var(--c-accent)", "#6FCF97", "#5B9BD5", "#E07B39", "#B76BD4", "#E0577B", "rgba(var(--c-text-rgb),0.3)"];
 
 // Simple SVG donut — takes [{ label, value }], draws each slice as an
 // arc sized by its share of the total. No charting library needed for
@@ -85,7 +85,7 @@ function PieChart({ data, size = 160 }) {
           <div key={s.label} className="flex items-center gap-2 text-xs">
             <span className="h-2.5 w-2.5 flex-shrink-0 rounded-sm" style={{ background: s.color }} />
             <span style={{ color: COLORS.cream }}>{s.label}</span>
-            <span style={{ color: "rgba(245,235,221,0.5)" }}>₹{s.value} · {s.percent}%</span>
+            <span style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>₹{s.value} · {s.percent}%</span>
           </div>
         ))}
       </div>
@@ -223,7 +223,7 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
     new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         {onBack && (
         <button
@@ -237,7 +237,7 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
         )}
 
         <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>Revenue</h1>
-        <p className="mb-6 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+        <p className="mb-6 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
           Views, withdrawal requests & payment tracking. Content performance analytics.
         </p>
 
@@ -246,7 +246,7 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
             type="button"
             onClick={() => setPageTab("graph")}
             className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
-            style={pageTab === "graph" ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR } : { background: "rgba(245,235,221,0.06)", color: "rgba(245,235,221,0.6)" }}
+            style={pageTab === "graph" ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR } : { background: "rgba(var(--c-text-rgb),0.06)", color: "rgba(var(--c-text-rgb),0.6)" }}
           >
             <BarChart3 className="h-3.5 w-3.5" /> Graph
           </button>
@@ -254,7 +254,7 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
             type="button"
             onClick={() => setPageTab("details")}
             className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
-            style={pageTab === "details" ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR } : { background: "rgba(245,235,221,0.06)", color: "rgba(245,235,221,0.6)" }}
+            style={pageTab === "details" ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR } : { background: "rgba(var(--c-text-rgb),0.06)", color: "rgba(var(--c-text-rgb),0.6)" }}
           >
             <LayoutList className="h-3.5 w-3.5" /> Details
           </button>
@@ -262,19 +262,19 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
 
         {pageTab === "graph" && (
           <div>
-            <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>
+            <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
               Built from real watch events, not estimates. "Country" is each viewer's registered account country, not IP-based location.
             </p>
 
             {analyticsLoading || performanceLoading ? (
-              <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+              <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
             ) : (
               <>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                   Your revenue — last 30 days
                 </p>
                 {revenueByDay.length === 0 ? (
-                  <p className="mb-6 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No revenue events in this window yet.</p>
+                  <p className="mb-6 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No revenue events in this window yet.</p>
                 ) : (
                   <div className="mb-8 flex items-end gap-1 rounded-xl p-4" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)", height: 160 }}>
                     {(() => {
@@ -291,59 +291,59 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
                   </div>
                 )}
 
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                   Revenue share by video
                 </p>
                 {performance.length === 0 ? (
-                  <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No views tracked yet.</p>
+                  <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No views tracked yet.</p>
                 ) : (
                   <div className="mb-8 rounded-xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
                     <PieChart data={topNPlusOther(performance, "title", "creator_earned_rupees")} />
                   </div>
                 )}
 
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                   Revenue share by country
                 </p>
                 {revenueByCountry.length === 0 ? (
-                  <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No revenue events tracked yet.</p>
+                  <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No revenue events tracked yet.</p>
                 ) : (
                   <div className="mb-8 rounded-xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
                     <PieChart data={topNPlusOther(revenueByCountry, "country", "creator_earned_rupees")} />
                   </div>
                 )}
 
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                   Revenue share by city
                 </p>
                 {revenueByCity.length === 0 ? (
-                  <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No revenue events tracked yet.</p>
+                  <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No revenue events tracked yet.</p>
                 ) : (
                   <div className="mb-8 rounded-xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
                     <PieChart data={topNPlusOther(revenueByCity, "city", "creator_earned_rupees")} />
                   </div>
                 )}
 
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                   Revenue share by age group
                 </p>
                 {revenueByAgeGroup.length === 0 ? (
-                  <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No revenue events tracked yet.</p>
+                  <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No revenue events tracked yet.</p>
                 ) : (
                   <div className="mb-8 rounded-xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
                     <PieChart data={topNPlusOther(revenueByAgeGroup, "age_group", "creator_earned_rupees")} />
                   </div>
                 )}
 
-                <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+                <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                   Audience breakdown — country, city, age group
                 </p>
-                <p className="mb-3 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>
+                <p className="mb-3 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                   Across all your videos combined. Answers "of this city's viewers, which age group" — the pie charts above can't, on their own.
                 </p>
                 <GeoBreakdownTree
                   data={revenueGeoBreakdown}
-                  colors={{ border: "rgba(255,255,255,0.08)", headerBg: COLORS.blackSoft, text: COLORS.cream, subtext: "rgba(245,235,221,0.6)", gold: COLORS.gold }}
+                  colors={{ border: "rgba(255,255,255,0.08)", headerBg: COLORS.blackSoft, text: COLORS.cream, subtext: "rgba(var(--c-text-rgb),0.6)", gold: COLORS.gold }}
                 />
               </>
             )}
@@ -354,25 +354,25 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
           <>
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
-            <TrendingUp className="mb-2 h-5 w-5" style={{ color: "rgba(212,175,55,0.6)" }} />
+            <TrendingUp className="mb-2 h-5 w-5" style={{ color: "rgba(var(--c-accent-rgb),0.6)" }} />
             <p className="text-2xl font-semibold" style={{ color: COLORS.cream }}>
               {summaryLoading ? "…" : `₹${summary?.total_earned_rupees ?? 0}`}
             </p>
-            <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>Total earned</p>
+            <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Total earned</p>
           </div>
           <div className="rounded-2xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
-            <IndianRupee className="mb-2 h-5 w-5" style={{ color: "rgba(212,175,55,0.6)" }} />
+            <IndianRupee className="mb-2 h-5 w-5" style={{ color: "rgba(var(--c-accent-rgb),0.6)" }} />
             <p className="text-2xl font-semibold" style={{ color: COLORS.cream }}>
               {summaryLoading ? "…" : `₹${summary?.available_balance_rupees ?? 0}`}
             </p>
-            <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>Available to withdraw</p>
+            <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Available to withdraw</p>
           </div>
           <div className="rounded-2xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)" }}>
-            <Clock className="mb-2 h-5 w-5" style={{ color: "rgba(212,175,55,0.6)" }} />
+            <Clock className="mb-2 h-5 w-5" style={{ color: "rgba(var(--c-accent-rgb),0.6)" }} />
             <p className="text-2xl font-semibold" style={{ color: COLORS.cream }}>
               {summaryLoading ? "…" : `₹${summary?.pending_withdrawals_rupees ?? 0}`}
             </p>
-            <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>Pending withdrawal</p>
+            <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Pending withdrawal</p>
           </div>
         </div>
 
@@ -390,8 +390,8 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
         </div>
 
         {showWithdrawForm && (
-          <div className="mb-6 rounded-2xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.2)" }}>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+          <div className="mb-6 rounded-2xl p-5" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               Amount (₹) — up to ₹{summary?.available_balance_rupees ?? 0} available
             </label>
             <input
@@ -401,11 +401,11 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none"
-              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream }}
+              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream }}
             />
             {error && <div className="mt-2 rounded-lg px-3 py-1.5 text-xs font-medium" style={{ background: "rgba(255,255,255,0.95)", color: "#b91c1c", border: "1px solid rgba(185,28,28,0.3)" }}>{error}</div>}
             <div className="mt-3 flex justify-end gap-3">
-              <button onClick={() => setShowWithdrawForm(false)} className="text-xs hover:opacity-80" style={{ color: "rgba(245,235,221,0.5)" }}>Cancel</button>
+              <button onClick={() => setShowWithdrawForm(false)} className="text-xs hover:opacity-80" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Cancel</button>
               <button
                 onClick={handleSubmitWithdrawal}
                 disabled={!Number(amount) || Number(amount) <= 0 || submitting}
@@ -418,11 +418,11 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
           </div>
         )}
 
-        <h3 className="mb-3 text-sm font-semibold" style={{ color: "rgba(245,235,221,0.7)" }}>History</h3>
+        <h3 className="mb-3 text-sm font-semibold" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>History</h3>
         {historyLoading ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
         ) : history.length === 0 ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No withdrawal requests yet.</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No withdrawal requests yet.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {history.map((w) => {
@@ -435,7 +435,7 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
                 >
                   <div>
                     <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>₹{w.amount_rupees}</p>
-                    <p className="mt-0.5 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+                    <p className="mt-0.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                       Requested {formatDate(w.requested_at)}
                       {w.processed_at && ` · Processed ${formatDate(w.processed_at)}`}
                       {w.admin_note && ` · ${w.admin_note}`}
@@ -454,21 +454,21 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
         )}
 
         <div className="mt-8">
-          <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold" style={{ color: "rgba(245,235,221,0.7)" }}>
+          <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
             <Film className="h-4 w-4" style={{ color: COLORS.gold }} /> Top performing content
           </h3>
 
           {!performanceLoading && performance.length > 0 && (
-            <div className="mb-4 flex gap-4 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <div className="mb-4 flex gap-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               <span className="flex items-center gap-1"><Video className="h-3.5 w-3.5" style={{ color: COLORS.gold }} /> {performance.length} video{performance.length !== 1 ? "s" : ""}</span>
               <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" style={{ color: COLORS.gold }} /> {performance.reduce((sum, r) => sum + r.unique_viewers, 0)} total viewers</span>
             </div>
           )}
 
           {performanceLoading ? (
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
           ) : performance.length === 0 ? (
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               No views tracked yet — figures appear here as people watch your uploads, calculated from each video's own Revenue-Share Tiers.
             </p>
           ) : (
@@ -476,11 +476,11 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
               <table className="w-full text-sm">
                 <thead>
                   <tr style={{ background: COLORS.blackSoft }}>
-                    <th className="px-4 py-2.5 text-left font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>#</th>
-                    <th className="px-4 py-2.5 text-left font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>Video</th>
-                    <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>Viewers</th>
-                    <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>Watch Minutes</th>
-                    <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>You Earned</th>
+                    <th className="px-4 py-2.5 text-left font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>#</th>
+                    <th className="px-4 py-2.5 text-left font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Video</th>
+                    <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Viewers</th>
+                    <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Watch Minutes</th>
+                    <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>You Earned</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -494,44 +494,44 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
                           style={{ borderTop: "1px solid rgba(255,255,255,0.06)", cursor: "pointer" }}
                           onClick={() => toggleVideoBreakdown(row.video_id)}
                         >
-                          <td className="px-4 py-2.5" style={{ color: "rgba(245,235,221,0.4)" }}>
+                          <td className="px-4 py-2.5" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                             <span className="flex items-center gap-1.5">
                               {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                               {i + 1}
                             </span>
                           </td>
                           <td className="px-4 py-2.5" style={{ color: COLORS.cream }}>{row.title}</td>
-                          <td className="px-4 py-2.5 text-right" style={{ color: "rgba(245,235,221,0.6)" }}>{row.unique_viewers}</td>
-                          <td className="px-4 py-2.5 text-right" style={{ color: "rgba(245,235,221,0.6)" }}>{row.total_watch_minutes}</td>
+                          <td className="px-4 py-2.5 text-right" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{row.unique_viewers}</td>
+                          <td className="px-4 py-2.5 text-right" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{row.total_watch_minutes}</td>
                           <td className="px-4 py-2.5 text-right font-medium" style={{ color: COLORS.gold }}>₹{row.creator_earned_rupees}</td>
                         </tr>
 
                         {isExpanded && (
                           <tr style={{ background: "rgba(0,0,0,0.15)" }}>
                             <td colSpan={5} className="px-4 py-3 sm:px-8">
-                              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+                              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                                 <Globe2 className="h-3.5 w-3.5" style={{ color: COLORS.gold }} /> Audience — this video
                               </p>
                               <div className="mb-4">
                                 <GeoBreakdownTree
                                   data={geoBreakdownByVideoId[row.video_id] || []}
-                                  colors={{ border: "rgba(255,255,255,0.08)", headerBg: "rgba(0,0,0,0.2)", text: COLORS.cream, subtext: "rgba(245,235,221,0.6)", gold: COLORS.gold }}
+                                  colors={{ border: "rgba(255,255,255,0.08)", headerBg: "rgba(0,0,0,0.2)", text: COLORS.cream, subtext: "rgba(var(--c-text-rgb),0.6)", gold: COLORS.gold }}
                                   emptyLabel="No viewer data yet."
                                 />
                               </div>
 
                               {hideViewerDetails ? null : isLoadingThis ? (
-                                <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>Loading breakdown…</p>
+                                <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading breakdown…</p>
                               ) : !viewers || viewers.length === 0 ? (
-                                <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>No viewer data yet.</p>
+                                <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No viewer data yet.</p>
                               ) : (
                                 <div className="overflow-hidden rounded-lg" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
                                   <table className="w-full text-xs">
                                     <thead>
                                       <tr>
-                                        <th className="px-3 py-2 text-left font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.4)" }}>Details</th>
-                                        <th className="px-3 py-2 text-right font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.4)" }}>Watch Minutes</th>
-                                        <th className="px-3 py-2 text-right font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.4)" }}>You Earned</th>
+                                        <th className="px-3 py-2 text-left font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>Details</th>
+                                        <th className="px-3 py-2 text-right font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>Watch Minutes</th>
+                                        <th className="px-3 py-2 text-right font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>You Earned</th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -550,28 +550,28 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
                                                   {v.viewer_label}
                                                 </span>
                                               </td>
-                                              <td className="px-3 py-2 text-right" style={{ color: "rgba(245,235,221,0.6)" }}>{v.watch_minutes}</td>
+                                              <td className="px-3 py-2 text-right" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{v.watch_minutes}</td>
                                               <td className="px-3 py-2 text-right font-medium" style={{ color: COLORS.gold }}>₹{v.creator_earned_rupees}</td>
                                             </tr>
                                             {viewerExpanded && (
                                               <tr style={{ background: "rgba(0,0,0,0.2)" }}>
                                                 <td colSpan={3} className="px-3 py-2 sm:px-6">
-                                                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.4)" }}>
+                                                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                                                     Revenue-Share Tiers — {v.viewer_label}
                                                   </p>
                                                   <table className="w-full text-[11px]">
                                                     <thead>
                                                       <tr>
-                                                        <th className="py-1 text-left font-medium" style={{ color: "rgba(245,235,221,0.4)" }}>Tier (minutes)</th>
-                                                        <th className="py-1 text-right font-medium" style={{ color: "rgba(245,235,221,0.4)" }}>Minutes in tier</th>
-                                                        <th className="py-1 text-right font-medium" style={{ color: "rgba(245,235,221,0.4)" }}>You Earned</th>
+                                                        <th className="py-1 text-left font-medium" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>Tier (minutes)</th>
+                                                        <th className="py-1 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>Minutes in tier</th>
+                                                        <th className="py-1 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>You Earned</th>
                                                       </tr>
                                                     </thead>
                                                     <tbody>
                                                       {v.tier_breakdown.map((t, ti) => (
                                                         <tr key={ti} style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-                                                          <td className="py-1" style={{ color: "rgba(245,235,221,0.7)" }}>{t.range_label}</td>
-                                                          <td className="py-1 text-right" style={{ color: "rgba(245,235,221,0.6)" }}>{t.minutes_in_tier}</td>
+                                                          <td className="py-1" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>{t.range_label}</td>
+                                                          <td className="py-1 text-right" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{t.minutes_in_tier}</td>
                                                           <td className="py-1 text-right" style={{ color: COLORS.gold }}>₹{t.creator_earned_rupees}</td>
                                                         </tr>
                                                       ))}
@@ -600,22 +600,22 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
         </div>
 
         <div className="mt-8">
-          <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold" style={{ color: "rgba(245,235,221,0.7)" }}>
+          <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
             <TrendingUp className="h-4 w-4" style={{ color: COLORS.gold }} /> Analytics
           </h3>
-          <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>
+          <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
             Built from real watch events, not estimates. "Country" is each viewer's registered account country, not IP-based location.
           </p>
 
           {analyticsLoading ? (
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
           ) : (
             <>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                 Your revenue — last 30 days
               </p>
               {revenueByDay.length === 0 ? (
-                <p className="mb-6 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No revenue events in this window yet.</p>
+                <p className="mb-6 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No revenue events in this window yet.</p>
               ) : (
                 <div className="mb-6 flex items-end gap-1 rounded-xl p-4" style={{ background: COLORS.blackSoft, border: "1px solid rgba(255,255,255,0.08)", height: 140 }}>
                   {(() => {
@@ -632,28 +632,28 @@ export default function RevenuePage({ onBack, hideViewerDetails = false }) {
                 </div>
               )}
 
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                 Viewers by country
               </p>
               {revenueByCountry.length === 0 ? (
-                <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No revenue events tracked yet.</p>
+                <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No revenue events tracked yet.</p>
               ) : (
                 <div className="overflow-hidden rounded-xl" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
                   <table className="w-full text-sm">
                     <thead>
                       <tr style={{ background: COLORS.blackSoft }}>
-                        <th className="px-4 py-2.5 text-left font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>
+                        <th className="px-4 py-2.5 text-left font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                           <span className="flex items-center gap-1.5"><Globe2 className="h-3.5 w-3.5" style={{ color: COLORS.gold }} /> Country</span>
                         </th>
-                        <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>Viewers</th>
-                        <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>You Earned</th>
+                        <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Viewers</th>
+                        <th className="px-4 py-2.5 text-right font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>You Earned</th>
                       </tr>
                     </thead>
                     <tbody>
                       {revenueByCountry.map((row) => (
                         <tr key={row.country} style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                           <td className="px-4 py-2.5" style={{ color: COLORS.cream }}>{row.country}</td>
-                          <td className="px-4 py-2.5 text-right" style={{ color: "rgba(245,235,221,0.6)" }}>{row.viewer_count}</td>
+                          <td className="px-4 py-2.5 text-right" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{row.viewer_count}</td>
                           <td className="px-4 py-2.5 text-right font-medium" style={{ color: COLORS.gold }}>₹{row.creator_earned_rupees}</td>
                         </tr>
                       ))}

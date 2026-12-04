@@ -57,16 +57,16 @@ function LockedPanel({ live, onNavigate, requestLogin, onBuy, buying, buyError }
       className="flex aspect-video w-full flex-col items-center justify-center gap-3 px-6 text-center"
       style={{ background: COLORS.blackSoft }}
     >
-      <span style={{ color: "rgba(245,235,221,0.35)" }}>{icon}</span>
+      <span style={{ color: "rgba(var(--c-text-rgb),0.35)" }}>{icon}</span>
       <p className="text-base font-semibold" style={{ color: COLORS.cream }}>{headline}</p>
-      {detail && <p className="max-w-md text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>{detail}</p>}
+      {detail && <p className="max-w-md text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{detail}</p>}
       {cta && (
         <button
           type="button"
           onClick={cta.onClick || undefined}
           disabled={!cta.onClick}
           className="mt-1 rounded-full px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-          style={{ background: COLORS.gold, color: "#0a0104" }}
+          style={{ background: COLORS.gold, color: "var(--c-panel-deep)" }}
         >
           {cta.label}
         </button>
@@ -123,7 +123,7 @@ export default function LiveWatchPage({ liveStreamId, onBack, onNavigate }) {
         description: order.live_stream_title,
         order_id: order.razorpay_order_id,
         prefill: { email: profile?.email, contact: profile?.phone || undefined },
-        theme: { color: "#D4AF37" },
+        theme: { color: "var(--c-accent)" },
         handler: async (response) => {
           try {
             await verifyLiveStreamPurchasePayment({
@@ -156,7 +156,7 @@ export default function LiveWatchPage({ liveStreamId, onBack, onNavigate }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-4xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -168,9 +168,9 @@ export default function LiveWatchPage({ liveStreamId, onBack, onNavigate }) {
         </button>
 
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
         ) : !live ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Live stream not found.</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Live stream not found.</p>
         ) : (
           <>
             <div className="mb-4 overflow-hidden rounded-xl">
@@ -196,7 +196,7 @@ export default function LiveWatchPage({ liveStreamId, onBack, onNavigate }) {
               <h1 className="text-xl font-semibold" style={{ color: COLORS.cream }}>{live.title}</h1>
             </div>
             {live.description && (
-              <p className="mt-2 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>{live.description}</p>
+              <p className="mt-2 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>{live.description}</p>
             )}
           </>
         )}

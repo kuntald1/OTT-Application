@@ -36,7 +36,7 @@ export default function AdBannerCarousel({ pageKey }) {
         style={{
           aspectRatio: "16 / 3",
           maxHeight: 160,
-          boxShadow: "0 16px 40px -14px rgba(0,0,0,0.75), 0 0 30px -6px rgba(212,175,55,0.2)",
+          boxShadow: "0 16px 40px -14px rgba(0,0,0,0.75), 0 0 30px -6px rgba(var(--c-accent-rgb),0.2)",
         }}
       >
         {banners.map((b, i) => (

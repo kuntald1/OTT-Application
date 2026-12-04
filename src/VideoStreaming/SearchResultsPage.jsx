@@ -30,7 +30,7 @@ export default function SearchResultsPage({ query, section, onBack, onNavigate }
   }, [query, section]);
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-6xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -44,16 +44,16 @@ export default function SearchResultsPage({ query, section, onBack, onNavigate }
         <h1 className="mb-1 text-2xl font-semibold" style={{ color: COLORS.cream }}>
           Search results for "{query}"
         </h1>
-        <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+        <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
           Matches title, description, category, cast, and crew names.
         </p>
 
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Searching…</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Searching…</p>
         ) : results.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <SearchX className="h-8 w-8" style={{ color: "rgba(245,235,221,0.3)" }} />
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <SearchX className="h-8 w-8" style={{ color: "rgba(var(--c-text-rgb),0.3)" }} />
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               No videos found for "{query}".
             </p>
           </div>
@@ -77,7 +77,7 @@ export default function SearchResultsPage({ query, section, onBack, onNavigate }
                 </div>
                 <p className="mt-2 truncate text-sm font-medium" style={{ color: COLORS.cream }}>{v.title}</p>
                 {v.categories?.length > 0 && (
-                  <p className="truncate text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>{v.categories.join(", ")}</p>
+                  <p className="truncate text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{v.categories.join(", ")}</p>
                 )}
               </button>
             ))}

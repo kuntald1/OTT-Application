@@ -295,8 +295,8 @@ export default function ManageProfilePage({ onBack }) {
   const inputStyle = {
     width: "100%",
     borderRadius: 10,
-    border: "1px solid rgba(245,235,221,0.15)",
-    background: "rgba(245,235,221,0.05)",
+    border: "1px solid rgba(var(--c-text-rgb),0.15)",
+    background: "rgba(var(--c-text-rgb),0.05)",
     color: COLORS.cream,
     padding: "10px 14px",
     fontSize: 14,
@@ -304,7 +304,7 @@ export default function ManageProfilePage({ onBack }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -321,7 +321,7 @@ export default function ManageProfilePage({ onBack }) {
           <div className="mb-2 flex items-center gap-4">
             <div
               className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border text-lg font-semibold"
-              style={{ borderColor: "rgba(212,175,55,0.4)", color: COLORS.cream }}
+              style={{ borderColor: "rgba(var(--c-accent-rgb),0.4)", color: COLORS.cream }}
             >
               {profile.photo ? (
                 <img src={profile.photo} alt="" className="h-full w-full object-cover" />
@@ -353,11 +353,11 @@ export default function ManageProfilePage({ onBack }) {
           )}
 
           <div className="mb-4 mt-4">
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Name</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Name</label>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
           </div>
           <div className="mb-4">
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Email</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Email</label>
             <input
               type="email"
               value={email}
@@ -367,7 +367,7 @@ export default function ManageProfilePage({ onBack }) {
             />
           </div>
           <div className="mb-6">
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Phone (optional)</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Phone (optional)</label>
             <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Add a phone number" style={inputStyle} />
           </div>
 
@@ -400,15 +400,15 @@ export default function ManageProfilePage({ onBack }) {
           </h2>
 
           <div className="mb-4">
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Old Password</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Old Password</label>
             <input type="password" value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} style={inputStyle} />
           </div>
           <div className="mb-4">
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>New Password</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>New Password</label>
             <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min. 8 characters" style={inputStyle} />
           </div>
           <div className="mb-6">
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Confirm Password</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Confirm Password</label>
             <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={inputStyle} />
           </div>
 
@@ -439,23 +439,23 @@ export default function ManageProfilePage({ onBack }) {
             <h2 className="mb-1 flex items-center gap-2 text-base font-semibold" style={{ color: COLORS.cream }}>
               <BookOpen className="h-4 w-4" style={{ color: COLORS.gold }} /> About {profile.name}
             </h2>
-            <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <p className="mb-4 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               Tell people about your organisation — add sections like About, Early Days, Selected Plays, or Awards.
             </p>
 
             <div className="mb-6">
-              <label style={{ marginBottom: 8, display: "block", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.03em", color: "rgba(245,235,221,0.5)" }}>
+              <label style={{ marginBottom: 8, display: "block", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.03em", color: "rgba(var(--c-text-rgb),0.5)" }}>
                 Cover Image
               </label>
               {coverImageUrl && (
-                <div className="mb-3 overflow-hidden rounded-xl" style={{ aspectRatio: "16 / 6", border: "1px solid rgba(245,235,221,0.15)" }}>
+                <div className="mb-3 overflow-hidden rounded-xl" style={{ aspectRatio: "16 / 6", border: "1px solid rgba(var(--c-text-rgb),0.15)" }}>
                   <img src={coverImageUrl} alt="" className="h-full w-full object-cover" />
                 </div>
               )}
               {coverError && <p className="mb-2 text-xs font-medium" style={{ color: "#f87171" }}>{coverError}</p>}
               <label
                 className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-3 text-sm font-medium hover:opacity-80"
-                style={{ borderColor: "rgba(212,175,55,0.3)", color: uploadingCover ? "rgba(245,235,221,0.4)" : COLORS.gold }}
+                style={{ borderColor: "rgba(var(--c-accent-rgb),0.3)", color: uploadingCover ? "rgba(var(--c-text-rgb),0.4)" : COLORS.gold }}
               >
                 <ImagePlus className="h-4 w-4" />
                 {uploadingCover ? "Uploading…" : coverImageUrl ? "Replace cover image" : "Upload a cover image"}
@@ -467,7 +467,7 @@ export default function ManageProfilePage({ onBack }) {
                   onChange={(e) => handleUploadCover(e.target.files?.[0])}
                 />
               </label>
-              <p className="mt-1.5 text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>
+              <p className="mt-1.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                 Shown at the top of your video list (e.g. "{profile.name} — Contemporary"). Recommended: a wide banner image, at least 1600px across.
               </p>
             </div>
@@ -488,7 +488,7 @@ export default function ManageProfilePage({ onBack }) {
             <h2 className="mb-1 flex items-center gap-2 text-base font-semibold" style={{ color: COLORS.cream }}>
               <Users className="h-4 w-4" style={{ color: COLORS.gold }} /> Managed Account
             </h2>
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
               This account is managed by <span style={{ color: COLORS.cream }}>{myParent.parent_name}</span> ({myParent.parent_email}).
             </p>
           </div>
@@ -499,14 +499,14 @@ export default function ManageProfilePage({ onBack }) {
             <h2 className="mb-1 flex items-center gap-2 text-base font-semibold" style={{ color: COLORS.cream }}>
               <Users className="h-4 w-4" style={{ color: COLORS.gold }} /> Family Accounts
             </h2>
-            <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+            <p className="mb-4 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
               {subAccountsInfo.sub_accounts.filter((s) => s.is_active).length} of {subAccountsInfo.max_allowed} additional account{subAccountsInfo.max_allowed === 1 ? "" : "s"} created — shares your plan's extra screens.
             </p>
 
             {subAccountsInfo.sub_accounts.length > 0 && (
               <div className="mb-4 flex flex-col gap-2">
                 {subAccountsInfo.sub_accounts.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2" style={{ background: "rgba(245,235,221,0.03)", opacity: s.is_active ? 1 : 0.5 }}>
+                  <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2" style={{ background: "rgba(var(--c-text-rgb),0.03)", opacity: s.is_active ? 1 : 0.5 }}>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium" style={{ color: COLORS.cream }}>
                         {s.name} {!s.is_active && <span className="ml-1 text-[10px] font-semibold uppercase" style={{ color: "#f87171" }}>Deactivated</span>}
@@ -524,14 +524,14 @@ export default function ManageProfilePage({ onBack }) {
                               : "Marked as 18 or over — tap to change"}
                             className="ml-1.5 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase"
                             style={s.is_minor
-                              ? { background: "rgba(245,235,221,0.08)", color: "rgba(245,235,221,0.5)", border: "1px solid rgba(245,235,221,0.15)" }
-                              : { background: "rgba(212,175,55,0.15)", color: COLORS.gold, border: "1px solid rgba(212,175,55,0.3)" }}
+                              ? { background: "rgba(var(--c-text-rgb),0.08)", color: "rgba(var(--c-text-rgb),0.5)", border: "1px solid rgba(var(--c-text-rgb),0.15)" }
+                              : { background: "rgba(var(--c-accent-rgb),0.15)", color: COLORS.gold, border: "1px solid rgba(var(--c-accent-rgb),0.3)" }}
                           >
                             {s.is_minor ? "Minor" : "Adult"}
                           </button>
                         )}
                       </p>
-                      <p className="truncate text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>{s.email}</p>
+                      <p className="truncate text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{s.email}</p>
                     </div>
                     {s.is_active && (
                       <button
@@ -553,20 +553,20 @@ export default function ManageProfilePage({ onBack }) {
 
             {subAccountsInfo.sub_accounts.filter((s) => s.is_active).length < subAccountsInfo.max_allowed && (
               showCreateSubForm ? (
-                <div className="rounded-lg p-4" style={{ background: "rgba(245,235,221,0.03)", border: "1px solid rgba(212,175,55,0.2)" }}>
+                <div className="rounded-lg p-4" style={{ background: "rgba(var(--c-text-rgb),0.03)", border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}>
                   <div className="mb-3">
                     <input type="text" placeholder="Name" value={subName} onChange={(e) => setSubName(e.target.value)} style={inputStyle} className="mb-2" />
                     <input type="email" placeholder="Email" value={subEmail} onChange={(e) => setSubEmail(e.target.value)} style={inputStyle} className="mb-2" />
                     <input type="password" placeholder="Password (min. 8 characters)" value={subPassword} onChange={(e) => setSubPassword(e.target.value)} style={inputStyle} className="mb-3" />
-                    <p className="mb-1.5 text-xs font-medium" style={{ color: "rgba(245,235,221,0.7)" }}>Is this account for someone under 18?</p>
+                    <p className="mb-1.5 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Is this account for someone under 18?</p>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => setSubIsMinor(true)}
                         className="flex-1 rounded-lg px-3 py-2 text-xs font-semibold"
                         style={subIsMinor === true
-                          ? { background: COLORS.gold, color: "#0a0104" }
-                          : { border: "1px solid rgba(245,235,221,0.2)", color: "rgba(245,235,221,0.7)" }}
+                          ? { background: COLORS.gold, color: "var(--c-panel-deep)" }
+                          : { border: "1px solid rgba(var(--c-text-rgb),0.2)", color: "rgba(var(--c-text-rgb),0.7)" }}
                       >
                         Yes, under 18
                       </button>
@@ -575,13 +575,13 @@ export default function ManageProfilePage({ onBack }) {
                         onClick={() => setSubIsMinor(false)}
                         className="flex-1 rounded-lg px-3 py-2 text-xs font-semibold"
                         style={subIsMinor === false
-                          ? { background: COLORS.gold, color: "#0a0104" }
-                          : { border: "1px solid rgba(245,235,221,0.2)", color: "rgba(245,235,221,0.7)" }}
+                          ? { background: COLORS.gold, color: "var(--c-panel-deep)" }
+                          : { border: "1px solid rgba(var(--c-text-rgb),0.2)", color: "rgba(var(--c-text-rgb),0.7)" }}
                       >
                         No, 18 or older
                       </button>
                     </div>
-                    <p className="mt-1.5 text-[11px]" style={{ color: "rgba(245,235,221,0.45)" }}>
+                    <p className="mt-1.5 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
                       {subIsMinor === true
                         ? "This account will never be asked for date of birth or city."
                         : subIsMinor === false
@@ -596,11 +596,11 @@ export default function ManageProfilePage({ onBack }) {
                       onClick={handleCreateSubAccount}
                       disabled={creatingSub || !subName.trim() || !subEmail.trim() || subPassword.length < 8 || subIsMinor === null}
                       className="rounded-full px-5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                      style={{ background: COLORS.gold, color: "#0a0104" }}
+                      style={{ background: COLORS.gold, color: "var(--c-panel-deep)" }}
                     >
                       {creatingSub ? "Creating…" : "Create"}
                     </button>
-                    <button type="button" onClick={() => { setShowCreateSubForm(false); setSubError(""); setSubIsMinor(null); }} className="rounded-full px-4 py-2 text-xs font-medium" style={{ color: "rgba(245,235,221,0.5)" }}>
+                    <button type="button" onClick={() => { setShowCreateSubForm(false); setSubError(""); setSubIsMinor(null); }} className="rounded-full px-4 py-2 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                       Cancel
                     </button>
                   </div>
@@ -633,11 +633,11 @@ export default function ManageProfilePage({ onBack }) {
         {autopay?.active && (
           <>
             <div className="mb-8" />
-            <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.3)" }}>
+            <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.3)" }}>
               <h2 className="mb-1 flex items-center gap-2 text-base font-semibold" style={{ color: COLORS.cream }}>
                 <RefreshCw className="h-4 w-4" style={{ color: COLORS.gold }} /> Auto-renew
               </h2>
-              <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.65)" }}>
+              <p className="mb-4 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
                 Your {autopay.plan_name} plan renews automatically. ₹{autopay.total_amount} will be
                 charged via UPI Autopay
                 {autopay.next_renewal_at
@@ -661,7 +661,7 @@ export default function ManageProfilePage({ onBack }) {
               >
                 {cancellingAutopay ? "Turning off…" : "Turn off auto-renew"}
               </button>
-              <p className="mt-3 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+              <p className="mt-3 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
                 You keep access until the period you have already paid for ends.
               </p>
             </div>
@@ -682,13 +682,13 @@ export default function ManageProfilePage({ onBack }) {
         >
           <div
             className="w-full max-w-sm rounded-2xl p-6"
-            style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.25)" }}
+            style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="mb-2 text-base font-semibold" style={{ color: COLORS.cream }}>
               {minorDialog.nextIsMinor ? "Mark as under 18" : "Mark as 18 or over"}
             </h3>
-            <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+            <p className="mb-4 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
               {minorDialog.nextIsMinor
                 ? `${minorDialog.sub.name} will stop seeing age-restricted content, including 18+. Date of birth and city won't be asked for or kept for this account.`
                 : `${minorDialog.sub.name} will be able to watch age-restricted content, including 18+. Only do this if this account really is for someone 18 or over. We'll let you know by WhatsApp and email that this changed.`}
@@ -696,7 +696,7 @@ export default function ManageProfilePage({ onBack }) {
 
             {minorNeedsPin && (
               <div className="mb-4">
-                <p className="mb-2 text-xs font-medium" style={{ color: "rgba(245,235,221,0.7)" }}>
+                <p className="mb-2 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
                   Enter your Family PIN to confirm
                 </p>
                 <PinField
@@ -720,7 +720,7 @@ export default function ManageProfilePage({ onBack }) {
                 onClick={() => setMinorDialog(null)}
                 disabled={minorBusy}
                 className="rounded-full px-4 py-2 text-xs font-medium hover:opacity-80"
-                style={{ color: "rgba(245,235,221,0.6)" }}
+                style={{ color: "rgba(var(--c-text-rgb),0.6)" }}
               >
                 Cancel
               </button>
@@ -729,7 +729,7 @@ export default function ManageProfilePage({ onBack }) {
                 onClick={submitMinorChange}
                 disabled={minorBusy || (minorNeedsPin && !isCompletePin(minorPin))}
                 className="rounded-full px-5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                style={{ background: COLORS.gold, color: "#0a0104" }}
+                style={{ background: COLORS.gold, color: "var(--c-panel-deep)" }}
               >
                 {minorBusy ? "Working…" : minorDialog.nextIsMinor ? "Mark as under 18" : "Mark as 18 or over"}
               </button>

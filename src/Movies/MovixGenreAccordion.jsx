@@ -345,8 +345,8 @@ export default function MovixGenreAccordion({ onSelectGenre = () => {} }) {
       className={`relative w-full overflow-hidden ${HERO_HEIGHT_CLASS}`}
       style={{
         background: ARCHIVE_BG,
-        fontFamily: "'Geist', -apple-system, sans-serif",
-        boxShadow: "0 24px 60px -16px rgba(0,0,0,0.75), 0 0 40px -6px rgba(212,175,55,0.18)",
+        fontFamily: "var(--c-font)",
+        boxShadow: "0 24px 60px -16px rgba(0,0,0,0.75), 0 0 40px -6px rgba(var(--c-accent-rgb),0.18)",
       }}
     >
       {/* Left/right edge darkening, Hotstar-hero style — a smooth

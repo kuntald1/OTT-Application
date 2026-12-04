@@ -16,7 +16,7 @@ export default function ActorProfilePage({ personId, onBack }) {
   if (!person) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(245,235,221,0.7)" }}>Profile not found.</p>
+        <p style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Profile not found.</p>
       </div>
     );
   }
@@ -31,7 +31,7 @@ export default function ActorProfilePage({ personId, onBack }) {
   ];
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       {/* Header block */}
       <div className="px-6 pb-8 pt-24 sm:px-10 sm:pt-28" style={{ background: COLORS.blackSoft }}>
         <button
@@ -53,16 +53,16 @@ export default function ActorProfilePage({ personId, onBack }) {
             <h1 className="text-2xl font-semibold sm:text-3xl" style={{ color: COLORS.cream }}>{person.name}</h1>
             <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1 text-sm sm:grid-cols-3">
               <div className="flex gap-2">
-                <dt style={{ color: "rgba(245,235,221,0.5)" }}>Occupation:</dt>
+                <dt style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Occupation:</dt>
                 <dd style={{ color: COLORS.gold }}>{person.occupation}</dd>
               </div>
               <div className="flex gap-2">
-                <dt style={{ color: "rgba(245,235,221,0.5)" }}>Born:</dt>
-                <dd style={{ color: "rgba(245,235,221,0.85)" }}>{person.born}</dd>
+                <dt style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Born:</dt>
+                <dd style={{ color: "rgba(var(--c-text-rgb),0.85)" }}>{person.born}</dd>
               </div>
               <div className="flex gap-2">
-                <dt style={{ color: "rgba(245,235,221,0.5)" }}>Birthplace:</dt>
-                <dd style={{ color: "rgba(245,235,221,0.85)" }}>{person.birthplace}</dd>
+                <dt style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Birthplace:</dt>
+                <dd style={{ color: "rgba(var(--c-text-rgb),0.85)" }}>{person.birthplace}</dd>
               </div>
             </dl>
           </div>
@@ -74,10 +74,10 @@ export default function ActorProfilePage({ personId, onBack }) {
         {sections.map(([title, text]) => (
           <div key={title} className="mb-8">
             <h2 className="mb-2 text-lg font-semibold" style={{ color: COLORS.cream }}>{title}</h2>
-            <p className="text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.72)" }}>{text}</p>
+            <p className="text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.72)" }}>{text}</p>
           </div>
         ))}
-        <p className="text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>
+        <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
           This is a fictional profile created for the theomy demo — not a real person.
         </p>
       </div>

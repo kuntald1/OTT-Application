@@ -33,7 +33,7 @@ export default function MyBookingsPage({ onBack }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, minHeight: "100vh", fontFamily: "'Geist', -apple-system, sans-serif" }}>
+    <div style={{ background: COLORS.black, minHeight: "100vh", fontFamily: "var(--c-font)" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -45,17 +45,17 @@ export default function MyBookingsPage({ onBack }) {
         </button>
 
         <h1 className="mb-1 text-3xl font-semibold" style={{ color: COLORS.cream }}>My Bookings</h1>
-        <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+        <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
           Show the QR code at the venue. If your phone is flat, the booking number is enough.
         </p>
 
-        {loading && <p style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>}
+        {loading && <p style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>}
         {!!error && <p style={{ color: "#ff8a80" }}>{error}</p>}
 
         {!loading && !error && bookings.length === 0 && (
-          <div className="rounded-2xl p-8 text-center" style={{ background: "rgba(245,235,221,0.04)" }}>
-            <Ticket className="mx-auto h-8 w-8" style={{ color: "rgba(245,235,221,0.3)" }} />
-            <p className="mt-3 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+          <div className="rounded-2xl p-8 text-center" style={{ background: "rgba(var(--c-text-rgb),0.04)" }}>
+            <Ticket className="mx-auto h-8 w-8" style={{ color: "rgba(var(--c-text-rgb),0.3)" }} />
+            <p className="mt-3 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
               You haven't booked any shows yet.
             </p>
           </div>
@@ -99,8 +99,8 @@ function BookingCard({ booking, formatWhen }) {
     <div
       className="rounded-2xl p-5"
       style={{
-        background: "rgba(245,235,221,0.04)",
-        border: `1px solid ${used ? "rgba(245,235,221,0.1)" : "rgba(212,175,55,0.3)"}`,
+        background: "rgba(var(--c-text-rgb),0.04)",
+        border: `1px solid ${used ? "rgba(var(--c-text-rgb),0.1)" : "rgba(var(--c-accent-rgb),0.3)"}`,
         opacity: used ? 0.6 : 1,
       }}
     >
@@ -111,21 +111,21 @@ function BookingCard({ booking, formatWhen }) {
           </p>
 
           {booking.event_date && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm" style={{ color: "rgba(245,235,221,0.65)" }}>
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
               <Calendar className="h-3.5 w-3.5" /> {formatWhen(booking.event_date, booking.event_time)}
             </p>
           )}
           {booking.event_venue && (
-            <p className="mt-1 flex items-center gap-1.5 text-sm" style={{ color: "rgba(245,235,221,0.65)" }}>
+            <p className="mt-1 flex items-center gap-1.5 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
               <MapPin className="h-3.5 w-3.5" /> {booking.event_venue}
             </p>
           )}
 
-          <p className="mt-3 text-sm" style={{ color: "rgba(245,235,221,0.75)" }}>
+          <p className="mt-3 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>
             {booking.quantity} × {booking.tier_name} · ₹{Number(booking.amount).toLocaleString("en-IN")}
           </p>
 
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.45)" }}>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
             Booking number
           </p>
           <p className="text-xl font-bold tracking-widest" style={{ color: COLORS.gold }}>
@@ -133,7 +133,7 @@ function BookingCard({ booking, formatWhen }) {
           </p>
 
           {used && (
-            <p className="mt-2 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+            <p className="mt-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
               Checked in on {new Date(booking.checked_in_at).toLocaleString("en-GB")}
             </p>
           )}
@@ -150,7 +150,7 @@ function BookingCard({ booking, formatWhen }) {
           ) : (
             <div
               className="flex h-36 w-36 items-center justify-center rounded-lg text-xs"
-              style={{ background: "rgba(245,235,221,0.06)", color: "rgba(245,235,221,0.4)" }}
+              style={{ background: "rgba(var(--c-text-rgb),0.06)", color: "rgba(var(--c-text-rgb),0.4)" }}
             >
               QR loading…
             </div>

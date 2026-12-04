@@ -43,7 +43,7 @@ export default function PersonProfilePage({ personId, onBack }) {
   if (loading) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+        <p style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
       </div>
     );
   }
@@ -51,13 +51,13 @@ export default function PersonProfilePage({ personId, onBack }) {
   if (notFound || !person) {
     return (
       <div style={{ background: COLORS.black, minHeight: "100vh" }} className="flex items-center justify-center px-6 pt-24">
-        <p style={{ color: "rgba(245,235,221,0.7)" }}>Profile not found.</p>
+        <p style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>Profile not found.</p>
       </div>
     );
   }
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button type="button" onClick={onBack} className="mb-6 flex items-center gap-1.5 text-sm font-medium hover:opacity-80" style={{ color: COLORS.gold }}>
           <ArrowLeft className="h-4 w-4" /> Back
@@ -66,7 +66,7 @@ export default function PersonProfilePage({ personId, onBack }) {
         <div className="mb-8 flex flex-wrap items-center gap-5">
           <div
             className="flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border"
-            style={{ borderColor: "rgba(212,175,55,0.3)", background: "rgba(212,175,55,0.08)" }}
+            style={{ borderColor: "rgba(var(--c-accent-rgb),0.3)", background: "rgba(var(--c-accent-rgb),0.08)" }}
           >
             {person.photo_url ? (
               <img src={person.photo_url} alt={person.name} className="h-full w-full object-cover" />
@@ -76,7 +76,7 @@ export default function PersonProfilePage({ personId, onBack }) {
           </div>
           <div>
             <h1 className="text-2xl font-semibold" style={{ color: COLORS.cream }}>{person.name}</h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
               {person.occupation && (
                 <span>Occupation: <span className="font-medium" style={{ color: COLORS.gold }}>{person.occupation}</span></span>
               )}
@@ -94,11 +94,11 @@ export default function PersonProfilePage({ personId, onBack }) {
           {SECTIONS.filter(([key]) => person[key]).map(([key, label]) => (
             <div key={key}>
               <h2 className="mb-1.5 text-base font-semibold" style={{ color: COLORS.cream }}>{label}</h2>
-              <p className="text-sm leading-relaxed" style={{ color: "rgba(245,235,221,0.7)" }}>{person[key]}</p>
+              <p className="text-sm leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>{person[key]}</p>
             </div>
           ))}
           {SECTIONS.every(([key]) => !person[key]) && (
-            <p className="text-sm" style={{ color: "rgba(245,235,221,0.4)" }}>No additional biography details have been added yet.</p>
+            <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>No additional biography details have been added yet.</p>
           )}
         </div>
       </main>

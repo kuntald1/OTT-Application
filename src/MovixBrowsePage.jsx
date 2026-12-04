@@ -29,7 +29,7 @@ const TEAL = COLORS.gold;
 // because this is the page the "Archive" nav link actually opens.
 const ARCHIVE_BG = "#4A2A0A";
 const ARCHIVE_SURFACE = "#6B4419";
-const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, #6B4419 22%, #B8792E 38%, #D4A244 46%, #B8792E 54%, #6B4419 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
+const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, #6B4419 22%, #B8792E 38%, var(--c-accent) 46%, #B8792E 54%, #6B4419 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
 
 const THEMES = {
   dark: {
@@ -44,8 +44,8 @@ const THEMES = {
   },
   light: {
     pageBg: COLORS.cream,
-    border: "rgba(61,0,13,0.12)",
-    text: "#12141C",
+    border: "rgba(var(--c-bg-rgb),0.12)",
+    text: "var(--c-panel-deep)",
     textMuted: "rgba(18,20,28,0.65)",
     textFaint: "rgba(18,20,28,0.5)",
     textFainter: "rgba(18,20,28,0.4)",
@@ -203,7 +203,7 @@ export default function MovixBrowsePage({ theme = "dark", onOpenPerson, onNaviga
         backgroundImage: isLight ? "none" : ARCHIVE_TEXTURE,
         backgroundSize: isLight ? "auto" : "100% 700px",
         backgroundRepeat: isLight ? "no-repeat" : "repeat-y",
-        fontFamily: "'Geist', -apple-system, sans-serif",
+        fontFamily: "var(--c-font)",
         minHeight: "100vh",
       }}
     >
@@ -385,7 +385,7 @@ function DetailModal({ card, closing, onClose, t, isLight, onOpenPerson, onNavig
               onClick={handleAddToList}
               aria-label={saved ? "Remove from My List" : "Add to My List"}
               className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors"
-              style={saved ? { borderColor: COLORS.gold, color: COLORS.gold, background: "rgba(212,175,55,0.12)" } : undefined}
+              style={saved ? { borderColor: COLORS.gold, color: COLORS.gold, background: "rgba(var(--c-accent-rgb),0.12)" } : undefined}
             >
               <span className={saved ? "" : iconBtnClass}>
                 {saved ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

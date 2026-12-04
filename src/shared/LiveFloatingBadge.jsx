@@ -26,7 +26,7 @@ function LiveCard({ stream, onClick, compact }) {
       type="button"
       onClick={onClick}
       className="group flex w-64 items-center gap-3 overflow-hidden rounded-xl p-3 text-left transition-transform hover:scale-[1.02]"
-      style={{ background: "#150307", border: "1px solid rgba(248,113,113,0.4)" }}
+      style={{ background: "var(--c-panel)", border: "1px solid rgba(248,113,113,0.4)" }}
     >
       <div className="relative h-14 w-24 flex-shrink-0 overflow-hidden rounded-lg" style={{ background: "rgba(255,255,255,0.06)" }}>
         {stream.poster_image_url && (
@@ -41,7 +41,7 @@ function LiveCard({ stream, onClick, compact }) {
             LIVE
           </span>
         ) : (
-          <span className="absolute left-1 top-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold" style={{ background: "rgba(10,1,4,0.8)", color: "#D4AF37" }}>
+          <span className="absolute left-1 top-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold" style={{ background: "rgba(var(--c-panel-deep-rgb),0.8)", color: "var(--c-accent)" }}>
             SOON
           </span>
         )}
@@ -53,12 +53,12 @@ function LiveCard({ stream, onClick, compact }) {
               <Radio className="h-3.5 w-3.5" /> Live Now
             </p>
           ) : (
-            <p className="mb-0.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wide" style={{ color: "#D4AF37" }}>
+            <p className="mb-0.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wide" style={{ color: "var(--c-accent)" }}>
               <CalendarClock className="h-3.5 w-3.5" /> {when || "Upcoming"}
             </p>
           )
         )}
-        <p className="truncate text-sm font-semibold" style={{ color: "#f5ebdd" }}>{stream.title}</p>
+        <p className="truncate text-sm font-semibold" style={{ color: "var(--c-text)" }}>{stream.title}</p>
       </div>
     </button>
   );
@@ -114,7 +114,7 @@ export default function LiveFloatingBadge({ onNavigate }) {
             type="button"
             onClick={() => { setExpanded(false); onNavigate?.("liveEvents", {}); }}
             className="rounded-xl px-3 py-2 text-xs font-semibold"
-            style={{ background: "#150307", border: "1px solid rgba(212,175,55,0.35)", color: "#D4AF37" }}
+            style={{ background: "var(--c-panel)", border: "1px solid rgba(var(--c-accent-rgb),0.35)", color: "var(--c-accent)" }}
           >
             See all live &amp; upcoming
           </button>
@@ -124,7 +124,7 @@ export default function LiveFloatingBadge({ onNavigate }) {
         type="button"
         onClick={() => setExpanded((e) => !e)}
         className="flex items-center gap-2 rounded-full px-4 py-3 shadow-2xl transition-transform hover:scale-105"
-        style={{ background: liveCount > 0 ? "#f87171" : "#D4AF37", color: "#0a0104" }}
+        style={{ background: liveCount > 0 ? "#f87171" : "var(--c-accent)", color: "var(--c-panel-deep)" }}
       >
         {liveCount > 0 && (
           <span className="relative flex h-2.5 w-2.5">

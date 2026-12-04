@@ -52,7 +52,7 @@ function ManagedPlanNotice({ onBack }) {
 
   const owner = parentName || "the main account holder";
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-xl px-6 pb-16 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -66,10 +66,10 @@ function ManagedPlanNotice({ onBack }) {
           <h1 className="mb-2 text-xl font-semibold" style={{ color: COLORS.cream }}>
             Your plan is managed by {owner}
           </h1>
-          <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.65)" }}>
+          <p className="mb-4 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
             This account shares {owner}'s plan, so plans can't be bought or changed here. To change the plan, ask {owner}.
           </p>
-          <p className="text-sm" style={{ color: isSubscribed ? COLORS.gold : "rgba(245,235,221,0.5)" }}>
+          <p className="text-sm" style={{ color: isSubscribed ? COLORS.gold : "rgba(var(--c-text-rgb),0.5)" }}>
             {isSubscribed
               ? `Current plan: ${activePlan} · ${activeDuration} · ${activeScreens} screen${activeScreens === 1 ? "" : "s"}`
               : "There's no active plan on the family account right now."}
@@ -273,7 +273,7 @@ function SubscriptionPurchasePage({ onBack }) {
   };
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="px-6 pb-12 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -305,12 +305,12 @@ function SubscriptionPurchasePage({ onBack }) {
         {autopay && autopay.active && (
           <div
             className="mx-auto mb-8 flex max-w-4xl flex-wrap items-center gap-3 rounded-2xl px-5 py-4"
-            style={{ background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.3)" }}
+            style={{ background: "rgba(var(--c-accent-rgb),0.08)", border: "1px solid rgba(var(--c-accent-rgb),0.3)" }}
           >
             <p className="flex-1 text-sm" style={{ color: COLORS.gold }}>
               Auto-renew is on — ₹{autopay.total_amount} will be charged via UPI Autopay
               {autopay.next_renewal_at ? ` around ${formatDate(autopay.next_renewal_at)}` : ""}, then every {String(autopay.duration_label || "").toLowerCase()}.
-              <span style={{ color: "rgba(245,235,221,0.65)" }}> You can turn it off in Manage Profile.</span>
+              <span style={{ color: "rgba(var(--c-text-rgb),0.65)" }}> You can turn it off in Manage Profile.</span>
             </p>
           </div>
         )}
@@ -324,7 +324,7 @@ function SubscriptionPurchasePage({ onBack }) {
         <div className="mx-auto max-w-4xl text-center">
           <p className="text-sm font-medium tracking-wide" style={{ color: COLORS.gold }}>SUBSCRIPTION</p>
           <h1 className="mt-2 text-3xl font-semibold sm:text-4xl" style={{ color: COLORS.cream }}>Choose your plan</h1>
-          <p className="mx-auto mt-3 max-w-lg text-sm" style={{ color: "rgba(245,235,221,0.65)" }}>
+          <p className="mx-auto mt-3 max-w-lg text-sm" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
             Unlimited streaming, no watch limits, cancel anytime. Pick a billing cycle and how many screens can watch at once.
           </p>
         </div>
@@ -340,7 +340,7 @@ function SubscriptionPurchasePage({ onBack }) {
               style={
                 durationId === d.id
                   ? { background: CTA_GRADIENT, color: CTA_TEXT_COLOR }
-                  : { color: "rgba(245,235,221,0.65)" }
+                  : { color: "rgba(var(--c-text-rgb),0.65)" }
               }
             >
               {d.label}
@@ -364,7 +364,7 @@ function SubscriptionPurchasePage({ onBack }) {
           >
             <div
               className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
-              style={{ background: "rgba(212,175,55,0.14)" }}
+              style={{ background: "rgba(var(--c-accent-rgb),0.14)" }}
             >
               <Gift className="h-4 w-4" style={{ color: COLORS.gold }} />
             </div>
@@ -372,7 +372,7 @@ function SubscriptionPurchasePage({ onBack }) {
               <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>
                 You have {profile.rewardPoints} reward points (₹{Math.round(profile.rewardPoints * pointValue)})
               </p>
-              <p className="text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>
+              <p className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
                 Not redeemable against a plan.
               </p>
             </div>
@@ -380,11 +380,11 @@ function SubscriptionPurchasePage({ onBack }) {
         )}
 
         {plansLoading || durations.length === 0 ? (
-          <p className="mx-auto mt-10 max-w-4xl text-center text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+          <p className="mx-auto mt-10 max-w-4xl text-center text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
             Loading plans…
           </p>
         ) : plans.length === 0 ? (
-          <p className="mx-auto mt-10 max-w-4xl text-center text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+          <p className="mx-auto mt-10 max-w-4xl text-center text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
             No plans available right now. Please check back shortly.
           </p>
         ) : (
@@ -412,16 +412,16 @@ function SubscriptionPurchasePage({ onBack }) {
                 )}
 
                 <p className="text-lg font-semibold" style={{ color: COLORS.cream }}>{plan.name}</p>
-                <p className="mt-1 text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>{plan.tagline}</p>
+                <p className="mt-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>{plan.tagline}</p>
 
                 <div className="mt-5 flex items-baseline gap-2">
                   <span className="text-3xl font-semibold" style={{ color: COLORS.cream }}>{isIndia ? `₹${total}` : `$${totalUsd}`}</span>
-                  <span className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+                  <span className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                     /{duration.months === 1 ? "month" : duration.label.toLowerCase()}
                   </span>
                 </div>
                 {duration.months > 1 && (
-                  <p className="mt-0.5 text-[11px]" style={{ color: "rgba(245,235,221,0.45)" }}>
+                  <p className="mt-0.5 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
                     ≈ {isIndia ? `₹${Math.round(preRewards / duration.months)}` : `$${Math.round((preRewardsUsd / duration.months) * 100) / 100}`}/month · save {Math.round(duration.discount * 100)}%
                   </p>
                 )}
@@ -429,7 +429,7 @@ function SubscriptionPurchasePage({ onBack }) {
 
                 {/* Screens selector */}
                 <div className="mt-4 flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                  <span className="flex items-center gap-1.5 text-xs font-medium" style={{ color: "rgba(245,235,221,0.7)" }}>
+                  <span className="flex items-center gap-1.5 text-xs font-medium" style={{ color: "rgba(var(--c-text-rgb),0.7)" }}>
                     <Monitor className="h-3.5 w-3.5" /> Screens
                   </span>
                   <div className="flex items-center gap-3">
@@ -457,7 +457,7 @@ function SubscriptionPurchasePage({ onBack }) {
                   </div>
                 </div>
                 {count > 1 && (
-                  <p className="mt-1.5 text-[11px]" style={{ color: "rgba(245,235,221,0.45)" }}>
+                  <p className="mt-1.5 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
                     {isIndia
                       ? `₹${plan.basePrice} for 1 screen + ₹${plan.perExtraScreen} × ${count - 1} extra, per month`
                       : `$${plan.basePriceUsd} for 1 screen + $${plan.perExtraScreenUsd} × ${count - 1} extra, per month`}
@@ -466,7 +466,7 @@ function SubscriptionPurchasePage({ onBack }) {
 
                 <ul className="mt-5 flex flex-1 flex-col gap-3">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm" style={{ color: "rgba(245,235,221,0.75)" }}>
+                    <li key={f} className="flex items-start gap-2 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.75)" }}>
                       <Check className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
                       {f}
                     </li>
@@ -498,7 +498,7 @@ function SubscriptionPurchasePage({ onBack }) {
         </div>
         )}
 
-        <p className="mx-auto mt-10 max-w-lg text-center text-xs" style={{ color: "rgba(245,235,221,0.4)" }}>
+        <p className="mx-auto mt-10 max-w-lg text-center text-xs" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
           Demo pricing shown for illustration — no real payment is processed here.
         </p>
 
@@ -518,7 +518,7 @@ function SubscriptionPurchasePage({ onBack }) {
                 className="rounded-full px-5 py-2 text-sm font-medium transition-colors"
                 style={{
                   background: accountTab === "subscriptions" ? CTA_GRADIENT : "rgba(255,255,255,0.06)",
-                  color: accountTab === "subscriptions" ? CTA_TEXT_COLOR : "rgba(245,235,221,0.7)",
+                  color: accountTab === "subscriptions" ? CTA_TEXT_COLOR : "rgba(var(--c-text-rgb),0.7)",
                 }}
               >
                 Subscriptions
@@ -529,7 +529,7 @@ function SubscriptionPurchasePage({ onBack }) {
                 className="rounded-full px-5 py-2 text-sm font-medium transition-colors"
                 style={{
                   background: accountTab === "payPerVideo" ? CTA_GRADIENT : "rgba(255,255,255,0.06)",
-                  color: accountTab === "payPerVideo" ? CTA_TEXT_COLOR : "rgba(245,235,221,0.7)",
+                  color: accountTab === "payPerVideo" ? CTA_TEXT_COLOR : "rgba(var(--c-text-rgb),0.7)",
                 }}
               >
                 Pay-Per-Video
@@ -543,9 +543,9 @@ function SubscriptionPurchasePage({ onBack }) {
               </h3>
 
               {historyLoading || paymentsLoading ? (
-                <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+                <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
               ) : history.length === 0 ? (
-                <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No subscriptions yet.</p>
+                <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No subscriptions yet.</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {history.map((sub) => {
@@ -566,7 +566,7 @@ function SubscriptionPurchasePage({ onBack }) {
                             <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>
                               {sub.plan_name} — {sub.duration_label}, {sub.screens} screen{sub.screens > 1 ? "s" : ""}
                             </p>
-                            <p className="mt-0.5 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+                            <p className="mt-0.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                               Activated {formatDate(sub.started_at)} · Expires {formatDate(sub.expires_at)}
                             </p>
                           </div>
@@ -574,7 +574,7 @@ function SubscriptionPurchasePage({ onBack }) {
                             className="rounded-full px-2.5 py-0.5 text-xs font-medium"
                             style={{
                               background: subLive ? "rgba(111,207,151,0.15)" : "rgba(255,255,255,0.08)",
-                              color: subLive ? "#6FCF97" : "rgba(245,235,221,0.5)",
+                              color: subLive ? "#6FCF97" : "rgba(var(--c-text-rgb),0.5)",
                             }}
                           >
                             {subLive ? "Active" : "Expired"}
@@ -586,7 +586,7 @@ function SubscriptionPurchasePage({ onBack }) {
                             belongs to which subscription. */}
                         {matchingPayment ? (
                           <div className="flex flex-wrap items-start justify-between gap-2 border-t px-4 py-2.5" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(0,0,0,0.12)" }}>
-                            <div className="flex-1 text-xs" style={{ color: "rgba(245,235,221,0.6)" }}>
+                            <div className="flex-1 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
                               <p className="flex items-center gap-1.5">
                                 <Receipt className="h-3 w-3 flex-shrink-0" style={{ color: COLORS.gold }} />
                                 Paid {matchingPayment.currency === "USD" ? "$" : "₹"}{matchingPayment.total_amount} via {matchingPayment.gateway}
@@ -596,7 +596,7 @@ function SubscriptionPurchasePage({ onBack }) {
                                 {" · "}{formatDate(matchingPayment.created_at)}
                               </p>
                               {matchingPayment.gateway_payment_id && (
-                                <p className="mt-1 font-mono text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
+                                <p className="mt-1 font-mono text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                                   Transaction ID: {matchingPayment.gateway_payment_id}
                                 </p>
                               )}
@@ -611,14 +611,14 @@ function SubscriptionPurchasePage({ onBack }) {
                                 color:
                                   matchingPayment.status === "paid" ? "#6FCF97"
                                   : matchingPayment.status === "failed" ? "#f87171"
-                                  : "rgba(245,235,221,0.6)",
+                                  : "rgba(var(--c-text-rgb),0.6)",
                               }}
                             >
                               {matchingPayment.status}
                             </span>
                           </div>
                         ) : (
-                          <div className="border-t px-4 py-2.5 text-xs" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(0,0,0,0.12)", color: "rgba(245,235,221,0.4)" }}>
+                          <div className="border-t px-4 py-2.5 text-xs" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(0,0,0,0.12)", color: "rgba(var(--c-text-rgb),0.4)" }}>
                             No matching payment record found for this subscription.
                           </div>
                         )}
@@ -648,7 +648,7 @@ function SubscriptionPurchasePage({ onBack }) {
                           <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>
                             {p.plan_name} — {p.currency === "USD" ? "$" : "₹"}{p.total_amount} via {p.gateway}
                           </p>
-                          <p className="mt-0.5 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>{formatDate(p.created_at)}</p>
+                          <p className="mt-0.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>{formatDate(p.created_at)}</p>
                         </div>
                         <span
                           className="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
@@ -660,7 +660,7 @@ function SubscriptionPurchasePage({ onBack }) {
                             color:
                               p.status === "paid" ? "#6FCF97"
                               : p.status === "failed" ? "#f87171"
-                              : "rgba(245,235,221,0.6)",
+                              : "rgba(var(--c-text-rgb),0.6)",
                           }}
                         >
                           {p.status}
@@ -678,9 +678,9 @@ function SubscriptionPurchasePage({ onBack }) {
                 </h3>
 
                 {videoPurchasesLoading ? (
-                  <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+                  <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
                 ) : videoPurchases.length === 0 ? (
-                  <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No Pay-Per-Video purchases yet.</p>
+                  <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>No Pay-Per-Video purchases yet.</p>
                 ) : (
                   <div className="flex flex-col gap-3">
                     {videoPurchases.map((vp) => (
@@ -691,12 +691,12 @@ function SubscriptionPurchasePage({ onBack }) {
                       >
                         <div className="flex-1">
                           <p className="text-sm font-semibold" style={{ color: COLORS.cream }}>{vp.video_title}</p>
-                          <p className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+                          <p className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
                             <Receipt className="h-3 w-3 flex-shrink-0" style={{ color: COLORS.gold }} />
                             Paid {vp.currency === "USD" ? "$" : "₹"}{vp.amount} via {vp.gateway} · {formatDate(vp.created_at)}
                           </p>
                           {vp.gateway_payment_id && (
-                            <p className="mt-1 font-mono text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
+                            <p className="mt-1 font-mono text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                               Transaction ID: {vp.gateway_payment_id}
                             </p>
                           )}
@@ -711,7 +711,7 @@ function SubscriptionPurchasePage({ onBack }) {
                             color:
                               vp.status === "paid" ? "#6FCF97"
                               : vp.status === "failed" ? "#f87171"
-                              : "rgba(245,235,221,0.6)",
+                              : "rgba(var(--c-text-rgb),0.6)",
                           }}
                         >
                           {vp.status}
@@ -841,7 +841,7 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
         description: `${order.plan_name} — ${order.duration_label}`,
         order_id: order.razorpay_order_id,
         prefill: { email: userEmail, contact: userPhone || undefined },
-        theme: { color: "#D4AF37" },
+        theme: { color: "var(--c-accent)" },
         handler: async (response) => {
           try {
             await verifyRazorpayPayment({
@@ -892,7 +892,7 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
         name: "theomy",
         description: `${sub.plan_name} — ${sub.duration_label} (auto-renew)`,
         prefill: { email: userEmail, contact: userPhone || undefined },
-        theme: { color: "#D4AF37" },
+        theme: { color: "var(--c-accent)" },
         handler: async (response) => {
           try {
             const result = await verifyAutopayPayment({
@@ -947,13 +947,13 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" style={{ background: "rgba(10,1,4,0.8)" }}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" style={{ background: "rgba(var(--c-panel-deep-rgb),0.8)" }}>
       <div
         className="w-full max-w-sm rounded-2xl p-6"
-        style={{ background: COLORS.blackSoft, border: `1px solid rgba(212,175,55,0.2)` }}
+        style={{ background: COLORS.blackSoft, border: `1px solid rgba(var(--c-accent-rgb),0.2)` }}
       >
         <h2 className="mb-1 text-lg font-semibold" style={{ color: COLORS.cream }}>Confirm your subscription</h2>
-        <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.6)" }}>
+        <p className="mb-4 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
           {plan.name} — {duration.label}, {screens} screen{screens > 1 ? "s" : ""}
         </p>
 
@@ -966,10 +966,10 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
         {isIndia && (
           <div
             className="mb-4 flex w-full items-start gap-3 rounded-xl px-4 py-3 text-left"
-            style={{ background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.4)" }}
+            style={{ background: "rgba(var(--c-accent-rgb),0.1)", border: "1px solid rgba(var(--c-accent-rgb),0.4)" }}
           >
             <RefreshCw className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
-            <span className="flex-1 text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.8)" }}>
+            <span className="flex-1 text-xs leading-relaxed" style={{ color: "rgba(var(--c-text-rgb),0.8)" }}>
               Renews automatically — ₹{recurringInr} every {duration.label.toLowerCase()} by UPI Autopay.
               You approve the mandate once in your UPI app. We message you before every charge, and
               you can turn it off any time from <span style={{ color: COLORS.gold }}>Manage Profile</span>.
@@ -980,10 +980,10 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
         <div className="mb-4 flex flex-col gap-1.5 rounded-xl px-4 py-3 text-sm" style={{ background: "rgba(255,255,255,0.03)" }}>
           {isIndia ? (
             <>
-              <div className="flex justify-between" style={{ color: "rgba(245,235,221,0.65)" }}>
+              <div className="flex justify-between" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
                 <span>Plan price</span><span>₹{preRewardsInr}</span>
               </div>
-              <div className="flex justify-between" style={{ color: "rgba(245,235,221,0.65)" }}>
+              <div className="flex justify-between" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
                 <span>GST ({gstPercent}%)</span><span>₹{taxAmountInr}</span>
               </div>
               <div className="mt-1 flex justify-between border-t pt-1.5 text-base font-semibold" style={{ borderColor: "rgba(255,255,255,0.1)", color: COLORS.cream }}>
@@ -992,13 +992,13 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
             </>
           ) : (
             <>
-              <div className="flex justify-between" style={{ color: "rgba(245,235,221,0.65)" }}>
+              <div className="flex justify-between" style={{ color: "rgba(var(--c-text-rgb),0.65)" }}>
                 <span>Plan price</span><span>${preRewardsUsd}</span>
               </div>
               <div className="mt-1 flex justify-between border-t pt-1.5 text-base font-semibold" style={{ borderColor: "rgba(255,255,255,0.1)", color: COLORS.cream }}>
                 <span>Total</span><span>${totalUsd}</span>
               </div>
-              <p className="mt-0.5 text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
+              <p className="mt-0.5 text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                 No GST applies outside India.
               </p>
             </>
@@ -1030,7 +1030,7 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
               >
                 International payments coming soon
               </button>
-              <p className="mt-2 text-center text-[11px]" style={{ color: "rgba(245,235,221,0.4)" }}>
+              <p className="mt-2 text-center text-[11px]" style={{ color: "rgba(var(--c-text-rgb),0.4)" }}>
                 We're setting up secure international checkout. Please check back shortly.
               </p>
             </div>
@@ -1040,7 +1040,7 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
             disabled={paying}
             onClick={onClose}
             className="mt-1 text-xs font-medium hover:opacity-80"
-            style={{ color: "rgba(245,235,221,0.5)" }}
+            style={{ color: "rgba(var(--c-text-rgb),0.5)" }}
           >
             Cancel
           </button>

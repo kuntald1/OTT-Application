@@ -46,8 +46,8 @@ export default function PinField({ value, onChange, onEnter, autoFocus = false, 
       onKeyDown={(e) => { if (e.key === "Enter") onEnter?.(); }}
       className="w-full rounded-lg text-center outline-none disabled:opacity-50"
       style={{
-        border: "1px solid rgba(245,235,221,0.2)",
-        background: "rgba(245,235,221,0.06)",
+        border: "1px solid rgba(var(--c-text-rgb),0.2)",
+        background: "rgba(var(--c-text-rgb),0.06)",
         color: COLORS.cream,
         padding: "12px 14px",
         fontSize: 22,

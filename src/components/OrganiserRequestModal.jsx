@@ -4,12 +4,12 @@ import { COLORS, CTA_GRADIENT, CTA_TEXT_COLOR } from "../theme";
 import { submitOrganiserRequest } from "../api";
 
 const inputStyle = {
-  width: "100%", borderRadius: 8, border: "1px solid rgba(245,235,221,0.15)",
-  background: "rgba(245,235,221,0.05)", color: COLORS.cream, padding: "10px 12px", fontSize: 14, outline: "none",
+  width: "100%", borderRadius: 8, border: "1px solid rgba(var(--c-text-rgb),0.15)",
+  background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream, padding: "10px 12px", fontSize: 14, outline: "none",
 };
 const labelStyle = {
   marginBottom: 4, display: "block", fontSize: 11, fontWeight: 600,
-  textTransform: "uppercase", letterSpacing: "0.03em", color: "rgba(245,235,221,0.5)",
+  textTransform: "uppercase", letterSpacing: "0.03em", color: "rgba(var(--c-text-rgb),0.5)",
 };
 
 export default function OrganiserRequestModal({ profile, onClose, onSubmitted }) {
@@ -45,12 +45,12 @@ export default function OrganiserRequestModal({ profile, onClose, onSubmitted })
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(6px)" }} onClick={onClose}>
       <div
         className="w-full max-w-md rounded-2xl p-6"
-        style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.25)" }}
+        style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.25)" }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold" style={{ color: COLORS.cream }}>Request as Organiser</h2>
-          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/5" style={{ color: "rgba(245,235,221,0.6)" }}>
+          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/5" style={{ color: "rgba(var(--c-text-rgb),0.6)" }}>
             <X className="h-4 w-4" />
           </button>
         </div>

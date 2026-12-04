@@ -24,9 +24,9 @@ function Poster({ event }) {
   return (
     <div
       className="flex h-full w-full items-center justify-center"
-      style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.18), rgba(248,113,113,0.12))" }}
+      style={{ background: "linear-gradient(135deg, rgba(var(--c-accent-rgb),0.18), rgba(248,113,113,0.12))" }}
     >
-      <Radio className="h-7 w-7" style={{ color: "rgba(245,235,221,0.35)" }} />
+      <Radio className="h-7 w-7" style={{ color: "rgba(var(--c-text-rgb),0.35)" }} />
     </div>
   );
 }
@@ -39,7 +39,7 @@ function EventCard({ event, onAct }) {
   return (
     <div
       className="flex flex-col overflow-hidden rounded-xl"
-      style={{ background: "#150307", border: "1px solid rgba(255,255,255,0.08)" }}
+      style={{ background: "var(--c-panel)", border: "1px solid rgba(255,255,255,0.08)" }}
     >
       <div className="relative aspect-video w-full">
         <Poster event={event} />
@@ -57,7 +57,7 @@ function EventCard({ event, onAct }) {
         ) : when ? (
           <span
             className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
-            style={{ background: "rgba(10,1,4,0.75)", color: COLORS.gold }}
+            style={{ background: "rgba(var(--c-panel-deep-rgb),0.75)", color: COLORS.gold }}
           >
             <CalendarClock className="h-3 w-3" /> {when}
           </span>
@@ -67,7 +67,7 @@ function EventCard({ event, onAct }) {
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="text-base font-semibold" style={{ color: COLORS.cream }}>{event.title}</h3>
         {event.description && (
-          <p className="line-clamp-2 text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>
+          <p className="line-clamp-2 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
             {event.description}
           </p>
         )}
@@ -75,7 +75,7 @@ function EventCard({ event, onAct }) {
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
           {/* Always the when, never the price — the price is already on
               the button, and show time is what's missing from it. */}
-          <span className="text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+          <span className="text-xs" style={{ color: "rgba(var(--c-text-rgb),0.45)" }}>
             {action.hint}
           </span>
           <button
@@ -85,8 +85,8 @@ function EventCard({ event, onAct }) {
             className="whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
             style={
               action.kind === "watch" || action.kind === "pay"
-                ? { background: COLORS.gold, color: "#0a0104" }
-                : { background: "rgba(245,235,221,0.08)", color: COLORS.cream }
+                ? { background: COLORS.gold, color: "var(--c-panel-deep)" }
+                : { background: "rgba(var(--c-text-rgb),0.08)", color: COLORS.cream }
             }
           >
             {action.label}
@@ -126,7 +126,7 @@ export default function LiveEventsPage({ onBack, onNavigate }) {
   const liveCount = events.filter(isLiveNow).length;
 
   return (
-    <div style={{ background: COLORS.black, fontFamily: "'Geist', -apple-system, sans-serif", minHeight: "100vh" }}>
+    <div style={{ background: COLORS.black, fontFamily: "var(--c-font)", minHeight: "100vh" }}>
       <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
         <button
           type="button"
@@ -140,16 +140,16 @@ export default function LiveEventsPage({ onBack, onNavigate }) {
         <h1 className="mb-1 flex items-center gap-2 text-2xl font-semibold" style={{ color: COLORS.cream }}>
           <Radio className="h-6 w-6" style={{ color: COLORS.gold }} /> Live &amp; Upcoming
         </h1>
-        <p className="mb-8 text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+        <p className="mb-8 text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
           {liveCount > 0
             ? `${liveCount} show${liveCount > 1 ? "s" : ""} on air right now.`
             : "Announced shows — come back at show time to watch."}
         </p>
 
         {loading ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Loading…</p>
         ) : events.length === 0 ? (
-          <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>
+          <p className="text-sm" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>
             Nothing live or announced right now.
           </p>
         ) : (

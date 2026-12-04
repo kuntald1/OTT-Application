@@ -49,17 +49,17 @@ export default function CompleteProfileModal() {
       aria-modal="true"
       aria-label="Complete your profile"
       className="fixed inset-0 z-[90] flex items-center justify-center p-4"
-      style={{ background: "rgba(10,1,4,0.85)", fontFamily: "'Geist', -apple-system, sans-serif" }}
+      style={{ background: "rgba(var(--c-panel-deep-rgb),0.85)", fontFamily: "var(--c-font)" }}
     >
-      <div className="w-full max-w-sm rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.2)" }}>
+      <div className="w-full max-w-sm rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(var(--c-accent-rgb),0.2)" }}>
         <h2 className="mb-1 text-xl font-semibold" style={{ color: COLORS.cream }}>Complete your profile</h2>
-        <p className="mb-4 text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>
+        <p className="mb-4 text-xs" style={{ color: "rgba(var(--c-text-rgb),0.55)" }}>
           A couple of quick details before you continue — this helps us understand who's watching theomy.
         </p>
 
         <div className="flex flex-col gap-3">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Date of birth</span>
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Date of birth</span>
             <input
               type="date"
               value={dob}
@@ -68,26 +68,26 @@ export default function CompleteProfileModal() {
               aria-label="Date of birth"
               max={new Date().toISOString().slice(0, 10)}
               className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none disabled:opacity-50"
-              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream, colorScheme: "dark" }}
+              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream, colorScheme: "dark" }}
             />
           </label>
 
           {isIndia && (
             <div className="block">
-              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>City</span>
+              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>City</span>
               <CityDropdown value={city} onChange={setCity} disabled={busy} />
             </div>
           )}
 
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.5)" }}>Gender (optional)</span>
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide" style={{ color: "rgba(var(--c-text-rgb),0.5)" }}>Gender (optional)</span>
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value)}
               disabled={busy}
               aria-label="Gender"
               className="w-full rounded-lg border px-4 py-2.5 text-sm outline-none disabled:opacity-50"
-              style={{ borderColor: "rgba(245,235,221,0.15)", background: "rgba(245,235,221,0.05)", color: COLORS.cream, colorScheme: "dark" }}
+              style={{ borderColor: "rgba(var(--c-text-rgb),0.15)", background: "rgba(var(--c-text-rgb),0.05)", color: COLORS.cream, colorScheme: "dark" }}
             >
               <option value="" style={{ background: COLORS.blackSoft, color: COLORS.cream }}>Prefer not to say</option>
               <option value="male" style={{ background: COLORS.blackSoft, color: COLORS.cream }}>Male</option>
