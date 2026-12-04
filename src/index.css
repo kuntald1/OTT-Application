@@ -61,7 +61,11 @@
   --c-arch-surface:    #141A16;
   --c-arch-mid:        #1C2420;
   --c-arch-glow-rgb:   28,36,32;
-  --c-arch-glow2-rgb:  200,255,77;
+  --c-arch-glow2-rgb:  28,36,32;
+  /* No band across the page: Heritage sits on the same flat ground as
+     every other section. The aged-film sweep lives in the curtain
+     palette below. */
+  --c-arch-texture:    none;
 
   --c-font: 'Archivo', 'Anek Bangla', -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -101,6 +105,10 @@
   --c-arch-mid:        #B8792E;
   --c-arch-glow-rgb:   184,121,46;
   --c-arch-glow2-rgb:  212,162,68;
+  --c-arch-texture:    linear-gradient(180deg,
+                         #4A2A0A 0%,  #4A2A0A 10%, #6B4419 22%, #B8792E 38%,
+                         #D4AF37 46%, #B8792E 54%, #6B4419 68%, #4A2A0A 82%,
+                         #4A2A0A 100%);
 
   --c-font: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
 }

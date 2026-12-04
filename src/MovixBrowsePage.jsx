@@ -29,7 +29,11 @@ const TEAL = COLORS.gold;
 // because this is the page the "Archive" nav link actually opens.
 const ARCHIVE_BG = "var(--c-arch-bg)";
 const ARCHIVE_SURFACE = "var(--c-arch-surface)";
-const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, var(--c-arch-surface) 22%, var(--c-arch-mid) 38%, var(--c-accent) 46%, var(--c-arch-mid) 54%, var(--c-arch-surface) 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
+// The aged-film band across the page. "none" in the current palette, so
+// Heritage sits on the same flat ground as every other section; the
+// original sepia sweep is still defined in index.css and comes back
+// with data-palette="curtain".
+const ARCHIVE_TEXTURE = "var(--c-arch-texture)";
 
 const THEMES = {
   dark: {

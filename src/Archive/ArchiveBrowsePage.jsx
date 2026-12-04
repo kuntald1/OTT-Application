@@ -28,7 +28,11 @@ import { GenreRow, RealDetailModal } from "../VideoStreaming/VideoBrowsePage";
 // tone (old film stock) instead of the burgundy used elsewhere, since this
 // section is framed as archival/vintage footage.
 const ARCHIVE_BG = "var(--c-arch-bg)";
-const ARCHIVE_TEXTURE = `linear-gradient(180deg, ${ARCHIVE_BG} 0%, ${ARCHIVE_BG} 10%, var(--c-arch-surface) 22%, var(--c-arch-mid) 38%, var(--c-accent) 46%, var(--c-arch-mid) 54%, var(--c-arch-surface) 68%, ${ARCHIVE_BG} 82%, ${ARCHIVE_BG} 100%)`;
+// The aged-film band across the page. "none" in the current palette, so
+// Heritage sits on the same flat ground as every other section; the
+// original sepia sweep is still defined in index.css and comes back
+// with data-palette="curtain".
+const ARCHIVE_TEXTURE = "var(--c-arch-texture)";
 
 function hashStr(s) {
   let h = 0;
