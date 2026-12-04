@@ -783,7 +783,16 @@ function LoginModal({ onClose }) {
           playsInline
         />
       )}
-      <div className="fixed inset-0" style={{ background: "rgba(var(--c-panel-deep-rgb),0.72)" }} />
+      {/* Solid, not a translucent scrim: the login screen sits on the site's
+          own background colour, with nothing showing through — no video, no
+          dimmed page behind it. It follows the palette, so it changes with
+          the rest of the site and reverts with it.
+
+          TO PUT A BACKDROP VIDEO BACK: drop a file in src/assets/LoginVideo/
+          AND make this translucent again, e.g.
+          background: "rgba(var(--c-panel-deep-rgb),0.72)". While this is
+          solid, any video in that folder is loaded but never seen. */}
+      <div className="fixed inset-0" style={{ background: COLORS.black }} />
 
       <div className="relative z-10 flex min-h-full items-center justify-center p-4">
       <div
