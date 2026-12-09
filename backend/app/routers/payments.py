@@ -7,6 +7,7 @@ import razorpay
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.autopay_switch import cancel_other_autopays
 from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user, ensure_can_buy_plan
@@ -84,16 +85,10 @@ def create_razorpay_order(
 ):
     ensure_can_buy_plan(current_user, db)  # a sub-account shares its parent's plan; see deps.py
 
-    # A one-time purchase while an auto-renew (UPI Autopay) is active would
-    # leave the old mandate charging for the OLD plan alongside the new one.
-    # The customer cancels auto-renew first (Subscription page), then buys.
-    if db.query(AutopaySubscription).filter(
-        AutopaySubscription.user_id == current_user.id, AutopaySubscription.status == "active"
-    ).first():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Auto-renew is on for your current plan. Turn off auto-renew first to buy a different plan.",
-        )
+    # A one-time purchase while an auto-renew (UPI Autopay) is active used to
+    # be refused. It now goes ahead, and the old mandate is cancelled in
+    # verify_razorpay_payment once this payment has succeeded - otherwise it
+    # would keep charging for the OLD plan alongside the new one.
 
     if current_user.country != "India":
         raise HTTPException(
@@ -269,6 +264,13 @@ def verify_razorpay_payment(
 
     db.commit()
     db.refresh(payment)
+
+    # A new plan has just replaced the old one: stop any auto-renew still
+    # running for the old plan. Best-effort; the payment has already succeeded.
+    try:
+        cancel_other_autopays(db, current_user.id)
+    except Exception as exc:
+        print(f"WARNING: couldn't retire the previous auto-renew for user {current_user.id}: {exc}")
 
     # Notifications — best-effort, never block the response on these
     if current_user.phone:

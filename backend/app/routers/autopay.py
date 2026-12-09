@@ -39,6 +39,7 @@ from app.models import (
     AutopaySubscription, Payment, PaymentGateway, PaymentStatus,
     RewardConfig, Subscription, SubscriptionPlan, TaxConfig, User,
 )
+from app.autopay_switch import cancel_other_autopays
 from app.notifications import send_autopay_charge_email, send_autopay_charge_whatsapp
 from app.routers.payments import _compute_pricing
 from app.rewards import award_referral_if_due, points_for_amount, record_points
@@ -149,20 +150,19 @@ def create_autopay(
             detail="Tax config is not set up. Run the seed script or insert a row into tax_config.",
         )
 
-    # Only one auto-renew at a time. An ACTIVE one must be cancelled by the
-    # customer first — silently replacing it could leave two mandates
-    # charging. Abandoned ("created", never authorised) attempts are just
-    # retired locally; Razorpay can't charge a mandate nobody authorised.
+    # Only one auto-renew at a time. An ACTIVE one is left alone here and is
+    # cancelled automatically once THIS plan's first payment succeeds (see
+    # _apply_charge) - so abandoning checkout never costs anyone their
+    # current auto-renew. Abandoned ("created", never authorised) attempts
+    # are just retired locally; Razorpay can't charge a mandate nobody
+    # authorised.
     now = datetime.now(timezone.utc)
     for row in db.query(AutopaySubscription).filter(
         AutopaySubscription.user_id == current_user.id,
         AutopaySubscription.status.in_(("created", "active")),
     ).all():
         if row.status == "active":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Auto-renew is already on for your account. Cancel it first to set up a different plan.",
-            )
+            continue
         row.status = "cancelled"
         row.cancelled_at = now
     db.commit()
@@ -361,6 +361,14 @@ def _apply_charge(db: Session, autopay_id: uuid.UUID, razorpay_payment_id: str) 
 
     db.commit()
     db.refresh(payment)
+
+    # The customer switched plans: the first charge of this new auto-renew is
+    # in, so the previous one can stop. Best-effort; never fail the charge.
+    if is_first_charge:
+        try:
+            cancel_other_autopays(db, user.id, keep_autopay_id=autopay.id)
+        except Exception as exc:
+            print(f"WARNING: couldn't retire the previous auto-renew for user {user.id}: {exc}")
 
     # Best-effort notifications — never fail the charge over these.
     #
