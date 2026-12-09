@@ -23,6 +23,9 @@ const loginVideoModules = import.meta.glob("../assets/LoginVideo/*.{mp4,webm,mov
 });
 const LOGIN_VIDEOS = Object.keys(loginVideoModules).sort().map((key) => loginVideoModules[key]);
 
+// Text/icon colour on the gold top bar — the same dark as the UPCOMING pill.
+const NAV_INK = "#0a0104";
+
 // ---------------------------------------------------------------------------
 // TopNav — the ONE nav bar for the whole site.
 //
@@ -134,10 +137,10 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
       <nav
         className="fixed left-0 right-0 top-0 z-50 flex h-[64px] items-center justify-between gap-3 px-5 py-4 sm:h-[76px] sm:px-8 lg:px-12"
         style={{
-          background: NAV_GRADIENT,
+          background: COLORS.gold,
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
-          borderBottom: `1px solid rgba(212,175,55,0.18)`,
+          borderBottom: `1px solid rgba(10,1,4,0.15)`,
         }}
       >
         {/* Logo — the uploaded one when Admin > Site Content has set
@@ -145,7 +148,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
             uploaded file that has gone missing (onError below), because
             a broken image in the header is worse than the original
             icon. Sized by height so any aspect ratio fits the bar. */}
-        <div className="flex flex-shrink-0 items-center gap-2" style={{ color: COLORS.cream }}>
+        <div className="flex flex-shrink-0 items-center gap-2.5" style={{ color: NAV_INK }}>
           {logoUrl ? (
             <img
               src={logoUrl}
@@ -154,15 +157,15 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               onError={() => setLogoUrl(null)}
             />
           ) : (
-            <MovixMark className="h-6 w-6" style={{ fill: COLORS.gold }} />
+            <MovixMark className="h-9 w-9" style={{ fill: NAV_INK }} />
           )}
-          <span className="text-lg font-semibold tracking-wide">THEOMY</span>
+          <span className="tracking-wide" style={{ fontSize: "x-large", fontWeight: 700 }}>THEOMY</span>
         </div>
 
         {/* Desktop menu */}
         <div
           className="hidden items-center gap-0.5 rounded-full px-1.5 py-1.5 lg:flex"
-          style={{ background: "rgba(245,235,221,0.06)" }}
+          style={{ background: "rgba(10,1,4,0.08)" }}
         >
           {topMenus.map((menu) => {
             // A menu with no `view` of its own (e.g. "Category") is a
@@ -177,10 +180,10 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                   onMouseLeave={() => setCategoryMenuOpen(false)}
                 >
                   <button
-                    className="flex items-center gap-1 rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-white/10"
+                    className="flex items-center gap-1 rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-black/10"
                     style={{
-                      color: activeView === "category" ? COLORS.gold : "rgba(245,235,221,0.82)",
-                      background: activeView === "category" ? "rgba(212,175,55,0.14)" : "transparent",
+                      color: activeView === "category" ? COLORS.gold : NAV_INK,
+                      background: activeView === "category" ? NAV_INK : "transparent",
                     }}
                   >
                     {menu.label} <ChevronDown className="h-3.5 w-3.5" />
@@ -210,10 +213,10 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               <button
                 key={menu.id}
                 onClick={() => handleMenuClick(menu)}
-                className="rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-white/10"
+                className="rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-black/10"
                 style={{
-                  color: isActive ? COLORS.gold : "rgba(245,235,221,0.82)",
-                  background: isActive ? "rgba(212,175,55,0.14)" : "transparent",
+                  color: isActive ? COLORS.gold : NAV_INK,
+                  background: isActive ? NAV_INK : "transparent",
                 }}
               >
                 {menu.label}
@@ -232,7 +235,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
           <div
             className="flex items-center overflow-hidden rounded-full transition-all duration-300 ease-out"
             style={{
-              border: `1px solid rgba(212,175,55,0.4)`,
+              border: `1px solid rgba(10,1,4,0.45)`,
               width: searchOpen ? 224 : 36,
               boxShadow: searchOpen ? "0 8px 24px -8px rgba(0,0,0,0.5)" : "none",
             }}
@@ -246,7 +249,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                 onNavigate?.("allVideos");
               }}
               className="flex h-9 w-9 flex-shrink-0 items-center justify-center"
-              style={{ color: searchOpen ? "rgba(245,235,221,0.5)" : COLORS.cream, cursor: searchOpen ? "default" : "pointer" }}
+              style={{ color: searchOpen ? "rgba(10,1,4,0.5)" : NAV_INK, cursor: searchOpen ? "default" : "pointer" }}
               aria-label="Search"
               tabIndex={searchOpen ? -1 : 0}
             >
@@ -274,8 +277,8 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               }}
               placeholder="Search"
               tabIndex={searchOpen ? 0 : -1}
-              className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder-white/40 transition-opacity duration-200"
-              style={{ color: COLORS.cream, opacity: searchOpen ? 1 : 0 }}
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder-black/40 transition-opacity duration-200"
+              style={{ color: NAV_INK, opacity: searchOpen ? 1 : 0 }}
             />
             <button
               type="button"
@@ -294,7 +297,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               }}
               tabIndex={searchOpen ? 0 : -1}
               className="flex h-9 w-11 flex-shrink-0 items-center justify-center text-white transition-opacity duration-200"
-              style={{ background: CTA_GRADIENT, color: CTA_TEXT_COLOR, opacity: searchOpen ? 1 : 0 }}
+              style={{ background: NAV_INK, color: COLORS.gold, opacity: searchOpen ? 1 : 0 }}
             >
               <Search className="h-3.5 w-3.5" />
             </button>
@@ -305,7 +308,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               type="button"
               onClick={() => onNavigate?.("subscription")}
               className="hidden flex-shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity hover:opacity-90 sm:block"
-              style={{ background: CTA_GRADIENT, color: CTA_TEXT_COLOR }}
+              style={{ background: NAV_INK, color: COLORS.gold }}
             >
               Subscribe
             </button>
@@ -316,7 +319,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               <button
                 onClick={() => setShowProfileMenu((v) => !v)}
                 className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border text-sm font-semibold"
-                style={{ borderColor: "rgba(212,175,55,0.4)", background: "rgba(245,235,221,0.08)", color: COLORS.cream }}
+                style={{ borderColor: "rgba(10,1,4,0.4)", background: "rgba(10,1,4,0.08)", color: NAV_INK }}
               >
                 {profile.photo ? (
                   <img src={profile.photo} alt="" className="h-full w-full object-cover" />
@@ -342,7 +345,7 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
             <button
               onClick={requestLogin}
               className="hidden rounded-full px-5 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:block"
-              style={{ background: CTA_GRADIENT, color: CTA_TEXT_COLOR }}
+              style={{ background: NAV_INK, color: COLORS.gold }}
             >
               Login
             </button>
@@ -353,19 +356,19 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((v) => !v)}
             className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full lg:hidden"
-            style={{ background: "rgba(245,235,221,0.08)" }}
+            style={{ background: "rgba(10,1,4,0.1)" }}
           >
             <Menu
               className={`absolute h-5 w-5 transition-all duration-300 ${
                 menuOpen ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
               }`}
-              style={{ color: COLORS.cream }}
+              style={{ color: NAV_INK }}
             />
             <X
               className={`absolute h-5 w-5 transition-all duration-300 ${
                 menuOpen ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
               }`}
-              style={{ color: COLORS.cream }}
+              style={{ color: NAV_INK }}
             />
           </button>
         </div>
