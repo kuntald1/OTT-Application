@@ -180,7 +180,7 @@ export default function ManageProfilePage({ onBack }) {
       await cancelMyAutopay();
       await loadAutopay();
     } catch (err) {
-      setAutopayError(err.message || "Couldn't turn off auto-renew. Please try again.");
+      setAutopayError(err.message || "Couldn't cancel the subscription. Please try again.");
     } finally {
       setCancellingAutopay(false);
       setConfirmCancelAutopay(false);
@@ -635,7 +635,7 @@ export default function ManageProfilePage({ onBack }) {
             <div className="mb-8" />
             <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(212,175,55,0.3)" }}>
               <h2 className="mb-1 flex items-center gap-2 text-base font-semibold" style={{ color: COLORS.cream }}>
-                <RefreshCw className="h-4 w-4" style={{ color: COLORS.gold }} /> Auto-renew
+                <RefreshCw className="h-4 w-4" style={{ color: COLORS.gold }} /> Subscription
               </h2>
               <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.65)" }}>
                 Your {autopay.plan_name} plan renews automatically. ₹{autopay.total_amount} will be
@@ -659,10 +659,12 @@ export default function ManageProfilePage({ onBack }) {
                 className="rounded-full px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 style={{ border: "1px solid rgba(248,113,113,0.5)", color: "#f87171" }}
               >
-                {cancellingAutopay ? "Turning off…" : "Turn off auto-renew"}
+                {cancellingAutopay ? "Cancelling…" : "Cancel Subscription"}
               </button>
               <p className="mt-3 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
-                You keep access until the period you have already paid for ends.
+                {autopay.next_renewal_at
+                  ? `You will still be able to watch until ${new Date(autopay.next_renewal_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`
+                  : "You will still be able to watch until the period you have already paid for ends."}
               </p>
             </div>
           </>
@@ -751,13 +753,14 @@ export default function ManageProfilePage({ onBack }) {
 
       <ConfirmDialog
         open={confirmCancelAutopay}
-        title="Turn off auto-renew"
+        title="Cancel subscription"
         message={
           autopay?.next_renewal_at
-            ? `No further payments will be taken. You keep ${autopay.plan_name} until ${new Date(autopay.next_renewal_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}, then access ends.`
-            : "No further payments will be taken. You keep access until the period you have already paid for ends."
+            ? `Your subscription will be cancelled and no further payments will be taken. You will still be able to watch until ${new Date(autopay.next_renewal_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`
+            : "Your subscription will be cancelled and no further payments will be taken. You will still be able to watch until the period you have already paid for ends."
         }
-        confirmLabel="Turn off"
+        confirmLabel="Cancel subscription"
+        cancelLabel="Keep subscription"
         danger
         busy={cancellingAutopay}
         onCancel={() => setConfirmCancelAutopay(false)}
