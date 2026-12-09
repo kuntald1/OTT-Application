@@ -180,23 +180,25 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
                   onMouseLeave={() => setCategoryMenuOpen(false)}
                 >
                   <button
-                    className="flex items-center gap-1 rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-black/10"
+                    className="flex items-center gap-1 rounded-full px-3.5 py-1.5 text-base font-medium transition-all duration-200 hover:bg-black/10"
                     style={{
-                      color: activeView === "category" ? COLORS.gold : NAV_INK,
-                      background: activeView === "category" ? NAV_INK : "transparent",
+                      color: NAV_INK,
+                      background: activeView === "category" ? COLORS.gold : "transparent",
+                      boxShadow: activeView === "category" ? "0 6px 14px -4px rgba(10,1,4,0.45)" : "none",
+                      transform: activeView === "category" ? "translateY(-2px)" : "none",
                     }}
                   >
                     {menu.label} <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                   {categoryMenuOpen && children.length > 0 && (
-                    <div className="absolute left-0 top-full w-56 overflow-hidden rounded-xl pt-1">
-                      <div style={{ background: COLORS.blackSoft, border: `1px solid rgba(212,175,55,0.2)`, borderRadius: 12 }}>
+                    <div className="absolute left-0 top-full w-56 rounded-xl pt-1">
+                      <div style={{ background: COLORS.gold, border: `1px solid rgba(10,1,4,0.15)`, borderRadius: 12, boxShadow: "0 14px 28px -8px rgba(10,1,4,0.5)", overflow: "hidden" }}>
                         {children.map((child) => (
                           <button
                             key={child.id}
                             onClick={() => handleMenuClick(child)}
-                            className="block w-full px-4 py-2.5 text-left text-sm font-medium transition-colors hover:bg-white/10"
-                            style={{ color: "rgba(245,235,221,0.85)" }}
+                            className="block w-full px-4 py-2.5 text-left text-sm font-medium transition-colors hover:bg-black/10"
+                            style={{ color: NAV_INK }}
                           >
                             {child.label}
                           </button>
@@ -213,10 +215,12 @@ export default function TopNav({ query, onQueryChange, onNavigate, activeView, c
               <button
                 key={menu.id}
                 onClick={() => handleMenuClick(menu)}
-                className="rounded-full px-3.5 py-1.5 text-base font-medium transition-colors hover:bg-black/10"
+                className="rounded-full px-3.5 py-1.5 text-base font-medium transition-all duration-200 hover:bg-black/10"
                 style={{
-                  color: isActive ? COLORS.gold : NAV_INK,
-                  background: isActive ? NAV_INK : "transparent",
+                  color: NAV_INK,
+                  background: isActive ? COLORS.gold : "transparent",
+                  boxShadow: isActive ? "0 6px 14px -4px rgba(10,1,4,0.45)" : "none",
+                  transform: isActive ? "translateY(-2px)" : "none",
                 }}
               >
                 {menu.label}
