@@ -857,16 +857,39 @@ def _handle_webhook_event(event: dict, db: Session) -> None:
     payload = event.get("payload", {})
     payment_entity = payload.get("payment", {}).get("entity", {})
 
-    if event_name in ("payment.captured", "payment.authorized"):
+    if event_name in ("payment.captured", "payment.authorized", "payment.failed"):
         order_id = payment_entity.get("order_id")
         if not order_id:
             return
+
+        # Imported here rather than at module top: autopay_charging
+        # imports this module for its pricing helpers, so a top-level
+        # import either way round would be circular.
+        from app.autopay_charging import apply_captured_charge, fail_charge_by_order
+
+        # A renewal? Those orders are ours too, and they are the common
+        # case once the platform has customers.
+        charge = db.query(AutopayCharge).filter(
+            AutopayCharge.razorpay_order_id == order_id
+        ).first()
+        if charge is not None:
+            if event_name == "payment.failed":
+                fail_charge_by_order(
+                    db, order_id,
+                    (payment_entity.get("error_description") or "debit failed at the bank"),
+                )
+            elif payment_entity.get("status") == "captured":
+                apply_captured_charge(db, charge.id, payment_entity.get("id"))
+            return
+
+        # Otherwise: the very first charge, taken while the mandate was
+        # being registered.
         mandate = db.query(UpiMandate).filter(
             UpiMandate.razorpay_auth_order_id == order_id
         ).first()
         if mandate is None:
             return  # a one-time order, handled by payments.py — not ours
-        if payment_entity.get("status") != "captured":
+        if event_name == "payment.failed" or payment_entity.get("status") != "captured":
             return
         _record_first_charge(
             db, mandate.id, payment_entity.get("id"), payment_entity.get("token_id"),
