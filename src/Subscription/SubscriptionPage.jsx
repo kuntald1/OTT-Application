@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Check, Minus, Plus, Monitor, ArrowLeft, BadgeCheck, Gift, Calendar, Receipt, Film, RefreshCw } from "lucide-react";
 import { COLORS, CTA_GRADIENT, CTA_TEXT_COLOR } from "../theme";
 import { useApp } from "../context/AppContext";
-import { fetchSubscriptionPlans, fetchSubscriptionDurations, fetchSubscriptionHistory, fetchPaymentRecords, fetchTaxConfig, fetchExchangeRate, createRazorpayOrder, verifyRazorpayPayment, createAutopaySubscription, verifyAutopayPayment, fetchMyAutopay, createStripeCheckoutSession, fetchMyVideoPurchases, fetchMyParent, fetchRewardConfig } from "../api";
+import { fetchSubscriptionPlans, fetchSubscriptionDurations, fetchSubscriptionHistory, fetchPaymentRecords, fetchTaxConfig, fetchExchangeRate, createRazorpayOrder, verifyRazorpayPayment, createAutopaySubscription, verifyAutopayPayment, fetchAutopayQuote, fetchMyAutopay, createStripeCheckoutSession, fetchMyVideoPurchases, fetchMyParent, fetchRewardConfig } from "../api";
 
 // ---------------------------------------------------------------------------
 // Subscription — plan catalog (name, pricing, features) now comes from
@@ -232,12 +232,11 @@ function SubscriptionPurchasePage({ onBack }) {
     // INR — always computed from the plan's own INR base price
     const monthly = plan.basePrice + (count - 1) * plan.perExtraScreen;
     const preRewards = Math.round(monthly * duration.months * (1 - duration.discount));
-    // Reward points are no longer redeemable against a plan (client's
-    // call, Nov 2026 — see the CheckoutModal comment), so the price on
-    // a plan card is the price, with nothing deducted. Kept as named
-    // zeros because the card markup and the USD branch below both read
-    // them, and because reinstating redemption should be a small change
-    // rather than a rebuild.
+    // A plan card shows the full price even though points are spendable
+    // again (January 2027): how many of them this purchase can absorb
+    // depends on the duration, the screens and the minimum charge, and
+    // only the server knows all three. The deduction is shown at
+    // checkout, where the figure is the real one.
     const pointsUsed = 0;
     const rewardDiscount = 0;
     const total = preRewards;
@@ -353,10 +352,11 @@ function SubscriptionPurchasePage({ onBack }) {
           ))}
         </div>
 
-        {/* Reward points are shown, not spendable here. They can't be
-            applied to a plan any more (see the CheckoutModal comment),
-            and a toggle that promised a discount the checkout then
-            ignored would be worse than saying nothing. */}
+        {/* The plan cards keep showing the full price: what the points
+            actually take off depends on the duration, the screen count
+            and the minimum charge, and the server works that out at
+            checkout. Promising a figure here that the checkout then
+            corrected would be worse than saying where it happens. */}
         {profile.rewardPoints > 0 && (
           <div
             className="mx-auto mt-4 flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-left"
@@ -373,7 +373,7 @@ function SubscriptionPurchasePage({ onBack }) {
                 You have {profile.rewardPoints} reward points (₹{Math.round(profile.rewardPoints * pointValue)})
               </p>
               <p className="text-xs" style={{ color: "rgba(245,235,221,0.55)" }}>
-                Not redeemable against a plan.
+                Use them towards your subscription at checkout.
               </p>
             </div>
           </div>
@@ -788,6 +788,38 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
 
+  // Reward points are spendable on a subscription again (January 2027).
+  // The mandate is registered for a CEILING now rather than one fixed
+  // amount, so a cheaper first charge no longer breaks the renewals
+  // after it — which was the whole reason they were switched off.
+  //
+  // On by default when the customer has any: the alternative is a box
+  // most people never notice, and then finding out later that they had
+  // been paying full price with a balance sitting there.
+  const [usePoints, setUsePoints] = useState(isIndia && rewardPoints > 0);
+  // Every figure below comes from /autopay/quote rather than being
+  // recomputed here. Reproducing the points cap, the minimum charge and
+  // the GST rounding in JS would mean two sources of truth for what
+  // somebody is about to be charged, and they would drift.
+  const [quote, setQuote] = useState(null);
+  const [quoteLoading, setQuoteLoading] = useState(isIndia);
+
+  useEffect(() => {
+    if (!isIndia) return;
+    let cancelled = false;
+    setQuoteLoading(true);
+    fetchAutopayQuote({
+      planName: plan.name,
+      durationLabel: duration.label,
+      screens,
+      useRewardPoints: usePoints,
+    })
+      .then((q) => { if (!cancelled) setQuote(q); })
+      .catch(() => { if (!cancelled) setQuote(null); })
+      .finally(() => { if (!cancelled) setQuoteLoading(false); });
+    return () => { cancelled = true; };
+  }, [isIndia, plan.name, duration.label, screens, usePoints]);
+
   const monthly = plan.basePrice + (screens - 1) * plan.perExtraScreen;
   const preRewardsInr = Math.round(monthly * duration.months * (1 - duration.discount));
   // Reward points are no longer spendable on a subscription (client's
@@ -804,8 +836,24 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
   const gstPercent = taxConfig ? Number(taxConfig.gst_percent) : 18;
   const taxAmountInr = isIndia ? Math.round((taxableInr * gstPercent) / 100) : 0;
   const totalInr = taxableInr + taxAmountInr;
-  // What every auto-renew charge will be: full plan price + GST, no reward discount.
+  // What every auto-renew charge will be once points run out.
   const recurringInr = preRewardsInr + (isIndia ? Math.round((preRewardsInr * gstPercent) / 100) : 0);
+
+  // For India the server's quote replaces all of the above the moment
+  // it lands. The local arithmetic stays as the placeholder for that
+  // first instant, and as the basis for the USD/Stripe path, which has
+  // no mandate and no points cap to respect.
+  const shownBaseInr = quote ? Number(quote.base_amount) : preRewardsInr;
+  const shownTaxInr = quote ? Number(quote.tax_amount) : taxAmountInr;
+  const shownTotalInr = quote ? Number(quote.total_amount) : totalInr;
+  const shownRecurringInr = quote ? Number(quote.recurring_amount) : recurringInr;
+  const shownPointsUsed = quote ? quote.reward_points_used : 0;
+  // Derived from the totals rather than from the point count, so it
+  // stays right whatever a point is worth and however the minimum
+  // charge rounds.
+  const rewardLineInr = Math.max(0, shownBaseInr + shownTaxInr - shownTotalInr);
+  const mandateCeilingInr = quote ? Number(quote.max_amount) : null;
+  const cyclesCovered = quote ? quote.cycles_covered_by_points : 0;
 
   // USD — from the plan's own USD price, not converted from the INR
   // total. Reward points are still valued in ₹ (that's how they're
@@ -880,6 +928,7 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
         planName: plan.name,
         durationLabel: duration.label,
         screens,
+        useRewardPoints: usePoints,
       });
 
       if (!window.Razorpay) {
@@ -976,10 +1025,45 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
           >
             <RefreshCw className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
             <span className="flex-1 text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.8)" }}>
-              Renews automatically — ₹{recurringInr} every {duration.label.toLowerCase()} by UPI Autopay.
-              You approve the mandate once in your UPI app. We message you before every charge, and
+              Renews automatically — ₹{shownRecurringInr} every {duration.label.toLowerCase()} by UPI Autopay.
+              {shownPointsUsed > 0 && cyclesCovered > 0 && (
+                <> Your points cover the next {cyclesCovered} {cyclesCovered === 1 ? "charge" : "charges"} too.</>
+              )}
+              {" "}You approve the mandate once in your UPI app. We message you before every charge, and
               you can turn it off any time from <span style={{ color: COLORS.gold }}>Manage Profile</span>.
+              {mandateCeilingInr !== null && (
+                <>
+                  <br /><br />
+                  Your UPI app will ask you to approve{" "}
+                  <span style={{ color: COLORS.cream }}>up to ₹{mandateCeilingInr} per {duration.label.toLowerCase()}</span>
+                  {" "}— that is the limit, not the price. We only ever take the amount shown here.
+                </>
+              )}
             </span>
+          </div>
+        )}
+
+        {isIndia && rewardPoints > 0 && (
+          <div
+            className="mb-4 flex w-full items-start gap-3 rounded-xl px-4 py-3 text-left"
+            style={{ background: "rgba(212,175,55,0.07)", border: "1px solid rgba(212,175,55,0.35)" }}
+          >
+            <Gift className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
+            <div className="flex-1">
+              <label className="flex cursor-pointer items-center gap-2 text-xs" style={{ color: COLORS.cream }}>
+                <input
+                  type="checkbox"
+                  checked={usePoints}
+                  onChange={(e) => setUsePoints(e.target.checked)}
+                  className="h-4 w-4 cursor-pointer accent-[#D4AF37]"
+                />
+                Use my {rewardPoints} reward point{rewardPoints > 1 ? "s" : ""}
+              </label>
+              <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: "rgba(245,235,221,0.5)" }}>
+                Worth ₹{Math.round(rewardPoints * pointValue)}. We take what this charge needs and keep
+                the rest for next time, until they run out.
+              </p>
+            </div>
           </div>
         )}
 
@@ -987,13 +1071,18 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
           {isIndia ? (
             <>
               <div className="flex justify-between" style={{ color: "rgba(245,235,221,0.65)" }}>
-                <span>Plan price</span><span>₹{preRewardsInr}</span>
+                <span>Plan price</span><span>₹{shownBaseInr}</span>
               </div>
+              {shownPointsUsed > 0 && (
+                <div className="flex justify-between" style={{ color: "#6FCF97" }}>
+                  <span>Reward points ({shownPointsUsed})</span><span>−₹{rewardLineInr}</span>
+                </div>
+              )}
               <div className="flex justify-between" style={{ color: "rgba(245,235,221,0.65)" }}>
-                <span>GST ({gstPercent}%)</span><span>₹{taxAmountInr}</span>
+                <span>GST ({gstPercent}%)</span><span>₹{shownTaxInr}</span>
               </div>
               <div className="mt-1 flex justify-between border-t pt-1.5 text-base font-semibold" style={{ borderColor: "rgba(255,255,255,0.1)", color: COLORS.cream }}>
-                <span>Total</span><span>₹{totalInr}</span>
+                <span>{shownPointsUsed > 0 ? "Pay today" : "Total"}</span><span>₹{shownTotalInr}</span>
               </div>
             </>
           ) : (
@@ -1019,12 +1108,18 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
           {isIndia ? (
             <button
               type="button"
-              disabled={paying}
+              disabled={paying || quoteLoading}
               onClick={autoRenew ? handlePayWithAutopay : handlePayWithRazorpay}
               className="rounded-full px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: CTA_GRADIENT, color: CTA_TEXT_COLOR }}
             >
-              {paying ? "Processing…" : autoRenew ? `Pay ₹${recurringInr} & turn on auto-renew` : `Pay ₹${totalInr} with Razorpay`}
+              {paying
+                ? "Processing…"
+                : quoteLoading
+                  ? "Loading…"
+                  : autoRenew
+                    ? `Pay ₹${shownTotalInr} & turn on auto-renew`
+                    : `Pay ₹${shownTotalInr} with Razorpay`}
             </button>
           ) : (
             <div>

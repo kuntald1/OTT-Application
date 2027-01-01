@@ -1016,6 +1016,19 @@ export function verifyRazorpayPayment({ paymentId, razorpayOrderId, razorpayPaym
 // /create and shown to them by their bank), and the server then raises
 // each debit itself for whatever that cycle actually costs. Checkout is
 // therefore an ORDER with recurring: 1, not a subscription id.
+// Read-only price preview for the checkout box. Same server code that
+// /autopay/create prices with, so what the customer is shown and what
+// they are charged cannot drift apart.
+export function fetchAutopayQuote({ planName, durationLabel, screens, useRewardPoints = false }) {
+  const q = new URLSearchParams({
+    plan_name: planName,
+    duration_label: durationLabel,
+    screens: String(screens),
+    use_reward_points: String(useRewardPoints),
+  });
+  return request(`/payments/autopay/quote?${q.toString()}`, { auth: true });
+}
+
 export function createAutopaySubscription({ planName, durationLabel, screens, useRewardPoints = false }) {
   return request("/payments/autopay/create", {
     method: "POST",

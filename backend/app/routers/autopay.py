@@ -318,6 +318,111 @@ class AutopayStatusOut(BaseModel):
     use_reward_points: bool = False
 
 
+class AutopayQuoteOut(BaseModel):
+    """What checkout shows before the customer commits. Exactly the
+    figures /autopay/create would use, from the same code — so the
+    amount on screen and the amount debited can never drift apart.
+    """
+    base_amount: Decimal
+    reward_points_used: int
+    reward_points_balance: int
+    tax_amount: Decimal
+    total_amount: Decimal
+    recurring_amount: Decimal
+    max_amount: Decimal
+    # Roughly how many more cycles the remaining points can carry. Lets
+    # checkout say "your points cover the next 3 months too" instead of
+    # leaving the customer to work it out.
+    cycles_covered_by_points: int
+    currency: str = "INR"
+
+
+def _quote_cycle(db: Session, user: User, plan: SubscriptionPlan, duration_label: str,
+                 screens: int, use_reward_points: bool, config: AutopayConfig,
+                 gst_percent: Decimal):
+    """Price one cycle both ways: at full price, and with whatever the
+    customer's points can take off it.
+
+    Shared by /autopay/quote and /autopay/create so there is exactly one
+    place where "what does this cost" is decided.
+    """
+    recurring_base, _, _, recurring_total = _price_cycle(
+        db, plan, duration_label, screens, gst_percent,
+        points_requested=0, points_available=0,
+    )
+    points_requested = (
+        _points_to_spend(db, config, user, recurring_base) if use_reward_points else 0
+    )
+    base, points_used, tax, total = _price_cycle(
+        db, plan, duration_label, screens, gst_percent,
+        points_requested=points_requested,
+        points_available=int(user.reward_points_balance or 0),
+    )
+    if total < Decimal(config.min_charge_amount):
+        total = Decimal(config.min_charge_amount)
+    max_amount = _round(recurring_total * Decimal(config.mandate_multiple))
+    return recurring_base, recurring_total, base, points_used, tax, total, max_amount
+
+
+@router.get("/autopay/quote", response_model=AutopayQuoteOut)
+def quote_autopay(
+    plan_name: str,
+    duration_label: str,
+    screens: int = 1,
+    use_reward_points: bool = False,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Read-only preview for the checkout box. Creates nothing, charges
+    nothing, and is safe to call again every time the customer ticks or
+    unticks the points box.
+    """
+    if current_user.country != "India":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Auto-renew is only available for India accounts.",
+        )
+    plan = db.query(SubscriptionPlan).filter(
+        SubscriptionPlan.name == plan_name,
+        SubscriptionPlan.is_active == True,  # noqa: E712
+    ).first()
+    if not plan:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+    tax_row = db.query(TaxConfig).first()
+    if not tax_row:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Tax config is not set up.",
+        )
+    config = _autopay_config(db)
+
+    (_, recurring_total, base, points_used, tax, total,
+     max_amount) = _quote_cycle(
+        db, current_user, plan, duration_label, screens,
+        use_reward_points, config, tax_row.gst_percent,
+    )
+
+    # After this charge, how many whole cycles would the rest of the
+    # balance still cover? A rough count, deliberately: the plan price or
+    # the customer's balance can both move before then.
+    balance_left = max(0, int(current_user.reward_points_balance or 0) - points_used)
+    per_cycle = _points_to_spend(db, config, current_user, Decimal(base) if base else recurring_total)
+    cycles = 0
+    if use_reward_points and per_cycle > 0:
+        cycles = balance_left // per_cycle
+
+    return AutopayQuoteOut(
+        base_amount=base,
+        reward_points_used=points_used,
+        reward_points_balance=int(current_user.reward_points_balance or 0),
+        tax_amount=tax,
+        total_amount=total,
+        recurring_amount=recurring_total,
+        max_amount=max_amount,
+        cycles_covered_by_points=cycles,
+    )
+
+
 # ---------------------------------------------------------------- create
 
 
@@ -368,10 +473,12 @@ def create_autopay(
         stale.cancelled_at = now
     db.commit()
 
-    # Full price for a cycle — what every charge costs once points run out.
-    recurring_base, _, recurring_tax, recurring_total = _price_cycle(
-        db, plan, payload.duration_label, payload.screens, tax_row.gst_percent,
-        points_requested=0, points_available=0,
+    # Priced by the same helper /autopay/quote uses, so the figures the
+    # customer just saw in the checkout box are the figures charged.
+    (_, recurring_total, base_amount, points_used, tax_amount, total,
+     max_amount) = _quote_cycle(
+        db, current_user, plan, payload.duration_label, payload.screens,
+        payload.use_reward_points, config, tax_row.gst_percent,
     )
     if recurring_total <= 0:
         raise HTTPException(
@@ -379,25 +486,11 @@ def create_autopay(
             detail="Total amount must be greater than zero.",
         )
 
-    # Today's charge, with points applied if the customer asked for it.
-    points_requested = (
-        _points_to_spend(db, config, current_user, recurring_base)
-        if payload.use_reward_points else 0
-    )
-    base_amount, points_used, tax_amount, total = _price_cycle(
-        db, plan, payload.duration_label, payload.screens, tax_row.gst_percent,
-        points_requested=points_requested,
-        points_available=int(current_user.reward_points_balance or 0),
-    )
-    if total < Decimal(config.min_charge_amount):
-        total = Decimal(config.min_charge_amount)
-
-    # The ceiling. Based on what they are buying now, not on the priciest
-    # plan in the catalogue: headroom exists for later PRICE RISES, which
-    # happen while the customer is nowhere near their phone. A customer
-    # who upgrades themselves is right there and can approve a new mandate
-    # in the moment.
-    max_amount = _round(recurring_total * Decimal(config.mandate_multiple))
+    # max_amount came back from _quote_cycle above. It is based on what
+    # they are buying now, not on the priciest plan in the catalogue:
+    # headroom exists for later PRICE RISES, which happen while the
+    # customer is nowhere near their phone. A customer who upgrades
+    # themselves is right there and can approve a new mandate then.
 
     client = _client()
     customer_id = _get_or_create_customer(client, db, current_user)
