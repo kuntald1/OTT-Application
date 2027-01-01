@@ -12,7 +12,7 @@ Usage (from inside the backend container):
     docker compose exec theomy-backend python -m app.seed_data
 """
 from app.database import SessionLocal
-from app.models import Menu, SubscriptionPlan, SubscriptionDuration, TaxConfig, Blog, User, CommunityRoom, RoomPost, RevenueRateConfig, ExchangeRateConfig, RewardConfig, AgeRestrictionConfig, PageHero, SitePage, FaqItem
+from app.models import Menu, SubscriptionPlan, SubscriptionDuration, TaxConfig, Blog, User, CommunityRoom, RoomPost, RevenueRateConfig, ExchangeRateConfig, RewardConfig, AgeRestrictionConfig, PageHero, SitePage, FaqItem, AutopayConfig
 from app.security import hash_password
 
 
@@ -322,6 +322,44 @@ def seed_age_restriction_config(db):
     print("Seeded age restriction config: UA16+ and A (18+) hidden from under-18 profiles.")
 
 
+def seed_autopay_config(db):
+    """The single autopay_config row (see models). These are the knobs the
+    UPI Autopay charging runs on.
+
+    mandate_multiple is the one that matters most and the one that cannot
+    be undone for anybody already signed up: it sets the ceiling the
+    customer approves in their UPI app, and that ceiling is fixed for the
+    life of their mandate. 2.5 on a Rs 99 plan shows them "up to Rs 250",
+    which leaves room for later price rises without asking them to approve
+    again, while staying small enough not to put them off at signup.
+    """
+    existing = db.query(AutopayConfig).first()
+    if existing:
+        print(f"Autopay config already exists (mandate multiple x{existing.mandate_multiple}, "
+              f"grace {existing.grace_days} days), skipping.")
+        return
+    db.add(AutopayConfig(
+        mandate_multiple=2.5,
+        # Matches what AUTOPAY_GRACE_DAYS / AUTOPAY_REMINDER_DAYS were as
+        # constants, so behaviour does not change when they move into the
+        # database.
+        grace_days=3,
+        reminder_days=3,
+        # A debit is never raised below this. Reward points can take a
+        # charge down to Rs 1 but not to zero: a zero-rupee debit is not
+        # possible, and a cycle with no debit leaves the mandate unused.
+        min_charge_amount=1,
+        # The bank's pre-debit notice is due 24 hours ahead, so the cycle
+        # has to start earlier than that; the extra two hours absorb a
+        # restart or a slow run.
+        notify_hours_before=26,
+        max_charge_attempts=3,
+    ))
+    db.commit()
+    print("Seeded autopay config: mandate ceiling x2.5, 3 grace days, reminders 3 days ahead, "
+          "minimum charge Rs 1, notice 26 hours before, 3 attempts.")
+
+
 def seed_page_heroes(db):
     """Text-only defaults for all four hero-bearing pages — matches the
     copy that used to be hardcoded in MovixHero.jsx/ArchiveHero.jsx/
@@ -395,6 +433,7 @@ if __name__ == "__main__":
         seed_exchange_rate(db)
         seed_reward_config(db)
         seed_age_restriction_config(db)
+        seed_autopay_config(db)
         seed_page_heroes(db)
         seed_site_content(db)
     finally:
