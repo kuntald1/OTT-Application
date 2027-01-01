@@ -349,7 +349,11 @@ function PriceChangeConfirm({ plan, newBase, impact, loading, saving, onCancel, 
                   {impact.affected_subscriber_count} active subscriber{impact.affected_subscriber_count === 1 ? "" : "s"}
                 </span>{" "}
                 {impact.affected_subscriber_count === 1 ? "pays" : "pay"} the new price from their next renewal.
-                {impact.affected_subscriber_count > 0 && " All of them get an email today."}
+                {impact.affected_subscriber_count > 0 && (
+                  impact.affected_subscriber_count === 1
+                    ? " They get an email today."
+                    : " All of them get an email today."
+                )}
               </p>
             </div>
 
@@ -361,9 +365,13 @@ function PriceChangeConfirm({ plan, newBase, impact, loading, saving, onCancel, 
                 <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: "#F09595" }} />
                 <p className="text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.8)" }}>
                   <span className="font-semibold" style={{ color: "#F09595" }}>
-                    {overCeiling} of them approved a UPI limit below the new price.
+                    {overCeiling === impact.affected_subscriber_count && overCeiling === 1
+                      ? "Their approved UPI limit is below the new price."
+                      : `${overCeiling} of them approved a UPI limit below the new price.`}
                   </span>{" "}
-                  Their renewals will fail until they approve a new mandate. Their email asks them to.
+                  {overCeiling === 1 ? "Their renewal" : "Their renewals"} will fail until
+                  {overCeiling === 1 ? " they approve" : " they approve"} a new mandate.
+                  Their email asks them to.
                 </p>
               </div>
             )}
