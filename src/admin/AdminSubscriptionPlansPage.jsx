@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { CreditCard, Plus, Pencil, Eye, EyeOff } from "lucide-react";
+import { CreditCard, Plus, Pencil, Eye, EyeOff, ArrowRight, Users, AlertTriangle } from "lucide-react";
 import {
   fetchAdminSubscriptionPlans, createAdminSubscriptionPlan, updateAdminSubscriptionPlan, toggleAdminSubscriptionPlan,
   fetchAdminSubscriptionDurations, createAdminSubscriptionDuration, updateAdminSubscriptionDuration, toggleAdminSubscriptionDuration,
   fetchAdminTaxConfig, updateAdminTaxConfig,
-  fetchAdminAutopayConfig, updateAdminAutopayConfig,
+  fetchAdminAutopayConfig, updateAdminAutopayConfig, fetchAdminPlanPriceImpact,
 } from "./adminApi";
 
 const COLORS = { panel: "#150307", cream: "#f5ebdd", gold: "#D4AF37" };
@@ -104,6 +104,14 @@ function PlansTab() {
   const [editForm, setEditForm] = useState(EMPTY_PLAN_FORM);
   const [saving, setSaving] = useState(false);
 
+  // A price change is the one edit on this screen that reaches people
+  // who are not here: everyone already subscribed pays the new figure
+  // from their next renewal. So it gets a confirmation step, and the
+  // confirmation says who and how many rather than "are you sure?".
+  const [pendingPrice, setPendingPrice] = useState(null);
+  const [impact, setImpact] = useState(null);
+  const [impactLoading, setImpactLoading] = useState(false);
+
   const load = () => {
     setLoading(true);
     fetchAdminSubscriptionPlans()
@@ -131,18 +139,50 @@ function PlansTab() {
 
   const startEdit = (p) => { setEditingId(p.id); setEditForm(planToForm(p)); };
 
-  const handleSaveEdit = async () => {
-    if (!editForm.name.trim() || !editForm.base_price) return;
+  const commitEdit = async () => {
     setSaving(true);
     setError("");
     try {
       await updateAdminSubscriptionPlan(editingId, planFormToPayload(editForm));
       setEditingId(null);
+      setPendingPrice(null);
+      setImpact(null);
       load();
     } catch (err) {
       setError(err.message || "Couldn't save changes.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editForm.name.trim() || !editForm.base_price) return;
+    const current = plans.find((p) => p.id === editingId);
+    const priceMoved = current && (
+      Number(editForm.base_price) !== Number(current.base_price)
+      || Number(editForm.per_extra_screen) !== Number(current.per_extra_screen)
+    );
+    // Everything except the price saves straight away — a tagline or a
+    // benefit list costs nobody money.
+    if (!priceMoved) {
+      await commitEdit();
+      return;
+    }
+    setPendingPrice({ plan: current, newBase: Number(editForm.base_price) });
+    setImpact(null);
+    setImpactLoading(true);
+    try {
+      const data = await fetchAdminPlanPriceImpact(editingId, {
+        newBasePrice: Number(editForm.base_price),
+        newPerExtraScreen: Number(editForm.per_extra_screen) || 0,
+      });
+      setImpact(data);
+    } catch {
+      // Losing the count is no reason to block the change — the
+      // dialog simply cannot say how many it reaches.
+      setImpact(null);
+    } finally {
+      setImpactLoading(false);
     }
   };
 
@@ -253,6 +293,109 @@ function PlansTab() {
           {plans.length === 0 && <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>No plans yet.</p>}
         </div>
       )}
+
+      {pendingPrice && (
+        <PriceChangeConfirm
+          plan={pendingPrice.plan}
+          newBase={pendingPrice.newBase}
+          impact={impact}
+          loading={impactLoading}
+          saving={saving}
+          onCancel={() => { setPendingPrice(null); setImpact(null); }}
+          onConfirm={commitEdit}
+        />
+      )}
+    </div>
+  );
+}
+
+// Shown before a price change is saved, and only for a price change.
+// The question it answers is not "are you sure?" but "who does this
+// reach?" — a figure typed here becomes money taken from real people at
+// their next renewal, and this is the last cheap moment to catch a
+// wrong one.
+function PriceChangeConfirm({ plan, newBase, impact, loading, saving, onCancel, onConfirm }) {
+  const overCeiling = impact ? impact.over_ceiling_count : 0;
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" style={{ background: "rgba(10,1,4,0.8)" }}>
+      <div
+        className="w-full max-w-md rounded-2xl p-6"
+        style={{ background: "#150307", border: "1px solid rgba(212,175,55,0.25)" }}
+      >
+        <h3 className="text-lg font-semibold" style={{ color: COLORS.cream }}>
+          Change the {plan?.name} price?
+        </h3>
+
+        <div className="my-4 flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: "rgba(0,0,0,0.25)" }}>
+          <div className="flex-1">
+            <div className="text-[11px] uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.45)" }}>Now</div>
+            <div className="text-lg line-through" style={{ color: "rgba(245,235,221,0.8)" }}>₹{plan?.base_price}</div>
+          </div>
+          <ArrowRight className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(245,235,221,0.35)" }} />
+          <div className="flex-1 text-right">
+            <div className="text-[11px] uppercase tracking-wide" style={{ color: "rgba(245,235,221,0.45)" }}>New</div>
+            <div className="text-lg font-semibold" style={{ color: COLORS.gold }}>₹{newBase}</div>
+          </div>
+        </div>
+
+        {loading ? (
+          <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>Checking who this reaches…</p>
+        ) : impact ? (
+          <>
+            <div className="mb-2.5 flex items-start gap-2.5">
+              <Users className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
+              <p className="text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.75)" }}>
+                <span className="font-semibold" style={{ color: COLORS.cream }}>
+                  {impact.affected_subscriber_count} active subscriber{impact.affected_subscriber_count === 1 ? "" : "s"}
+                </span>{" "}
+                {impact.affected_subscriber_count === 1 ? "pays" : "pay"} the new price from their next renewal.
+                {impact.affected_subscriber_count > 0 && " All of them get an email today."}
+              </p>
+            </div>
+
+            {overCeiling > 0 && (
+              <div
+                className="flex items-start gap-2.5 rounded-xl px-3 py-2.5"
+                style={{ background: "rgba(226,75,74,0.1)", border: "1px solid rgba(226,75,74,0.35)" }}
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: "#F09595" }} />
+                <p className="text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.8)" }}>
+                  <span className="font-semibold" style={{ color: "#F09595" }}>
+                    {overCeiling} of them approved a UPI limit below the new price.
+                  </span>{" "}
+                  Their renewals will fail until they approve a new mandate. Their email asks them to.
+                </p>
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="text-xs" style={{ color: "rgba(245,235,221,0.5)" }}>
+            Couldn't count who this reaches. The change will still go through, and affected
+            subscribers will still be emailed.
+          </p>
+        )}
+
+        <p className="mt-3 text-[11px] leading-relaxed" style={{ color: "rgba(245,235,221,0.4)" }}>
+          The current billing period is not touched — nobody is charged extra today.
+        </p>
+
+        <div className="mt-5 flex gap-2.5">
+          <button
+            type="button" onClick={onCancel} disabled={saving}
+            className="flex-1 rounded-full px-4 py-2.5 text-xs font-medium disabled:opacity-50"
+            style={{ border: "1px solid rgba(245,235,221,0.2)", color: "rgba(245,235,221,0.7)" }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button" onClick={onConfirm} disabled={saving || loading}
+            className="flex-1 rounded-full px-4 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            style={{ background: COLORS.gold, color: "#0a0104" }}
+          >
+            {saving ? "Saving…" : "Change price & notify"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

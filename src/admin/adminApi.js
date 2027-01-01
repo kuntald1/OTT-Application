@@ -1015,6 +1015,16 @@ export function updateAdminTaxConfig(gstPercent) {
   return request("/admin/subscription-plans/tax", { method: "PUT", auth: true, body: { gst_percent: gstPercent } });
 }
 
+// Who a plan's price change would reach, asked before it is saved.
+// Read-only; changes nothing.
+export function fetchAdminPlanPriceImpact(planId, { newBasePrice, newPerExtraScreen = 0 }) {
+  const q = new URLSearchParams({
+    new_base_price: String(newBasePrice),
+    new_per_extra_screen: String(newPerExtraScreen),
+  });
+  return request(`/admin/subscription-plans/${planId}/price-impact?${q.toString()}`, { auth: true });
+}
+
 // --- Auto-renew (UPI Autopay charging settings) ---
 // Superadmin-only to change, same as plans and tax.
 
