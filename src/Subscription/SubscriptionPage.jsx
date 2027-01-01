@@ -886,9 +886,15 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
         throw new Error("Payment widget failed to load. Please refresh and try again.");
       }
 
+      // Recurring Payments, not Subscriptions: checkout is handed an
+      // ORDER plus recurring: 1, and the customer approves the ceiling
+      // (sub.max_amount) in their UPI app. customer_id must go with it —
+      // a recurring order belongs to a Razorpay customer.
       const rzp = new window.Razorpay({
         key: sub.razorpay_key_id,
-        subscription_id: sub.razorpay_subscription_id,
+        order_id: sub.razorpay_order_id,
+        customer_id: sub.razorpay_customer_id,
+        recurring: 1,
         name: "theomy",
         description: `${sub.plan_name} — ${sub.duration_label} (auto-renew)`,
         prefill: { email: userEmail, contact: userPhone || undefined },
@@ -896,9 +902,9 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
         handler: async (response) => {
           try {
             const result = await verifyAutopayPayment({
-              autopayId: sub.autopay_id,
+              mandateId: sub.mandate_id,
               razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySubscriptionId: response.razorpay_subscription_id,
+              razorpayOrderId: response.razorpay_order_id,
               razorpaySignature: response.razorpay_signature,
             });
             if (!result.activated) {

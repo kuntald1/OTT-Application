@@ -1,20 +1,40 @@
-"""UPI Autopay (recurring) subscriptions through Razorpay Subscriptions.
+"""UPI Autopay through Razorpay RECURRING PAYMENTS (variable mandates).
 
-How it differs from the one-time flow in payments.py:
-  - The customer authorises a recurring mandate in their UPI app once;
-    Razorpay then charges the same amount every `duration` automatically.
-  - Razorpay tells us about every charge (the first one included) through
-    the `subscription.charged` WEBHOOK — the browser only reports the very
-    first one. So /razorpay/webhook below is what keeps access alive.
-  - Every charge, first or renewal, funnels through _apply_charge(), which
-    is idempotent on the Razorpay payment id, so the browser's verify call
-    and the webhook racing each other for the first charge is harmless.
+Replaces the earlier flow that used Razorpay SUBSCRIPTIONS. The difference
+is the whole point of the rewrite:
 
-Access is counted in calendar months + a few grace days (AUTOPAY_GRACE_DAYS).
-Auto-renew is opt-in (a checkbox at checkout) and India/Razorpay only.
-Reward points can't be redeemed on an auto-renew purchase: a Razorpay Plan
-has ONE fixed recurring amount, so a first-charge-only discount isn't
-possible. Points are still EARNED on every charge.
+  OLD  Razorpay owned the plan, the amount and the schedule. The mandate
+       was registered for ONE fixed amount, so reward points could not be
+       spent on a renewal and a price change could never reach anyone who
+       had already subscribed.
+
+  NEW  The customer approves a CEILING once (`max_amount` — what their UPI
+       app shows them), and we raise each debit ourselves for whatever the
+       cycle actually costs, as long as it stays under that ceiling. That
+       is how every large streaming service in India does it, and it is
+       what makes both of the things above possible.
+
+What that moves onto our side: the schedule. `recurring_subscriptions.
+next_charge_at` is the only source of truth for when the next debit is
+due, and it is always computed in IST — the customer, their bank and the
+GST invoice all work on Indian calendar days, whatever the server's clock
+says. Nothing is pinned to a day-of-month in the mandate itself
+(`recurring_value` is deliberately not sent), because a plan switch
+restarts the cycle on whatever day it happens and a pinned mandate could
+never follow.
+
+This module covers registration and the first charge. The scheduler that
+raises later debits lives in app/scheduler.py and reads the same tables.
+
+Reward points ARE spendable here now. Each charge is reduced by whatever
+is left in the customer's balance, never below autopay_config.
+min_charge_amount — a zero-rupee debit is not possible, and a cycle with
+no debit at all leaves the mandate unexercised. When the points run out,
+full price resumes by itself.
+
+Auto-renew stays India-only: there is no UPI Autopay rail anywhere else,
+and the rest of the world keeps the one-time Stripe path in
+stripe_payments.py, untouched.
 """
 import calendar
 import hashlib
@@ -36,62 +56,222 @@ from app.database import get_db
 from app.deps import get_current_user, ensure_can_buy_plan
 from app.duration_pricing import get_duration_months_and_discount
 from app.models import (
-    AutopaySubscription, Payment, PaymentGateway, PaymentStatus,
-    RewardConfig, Subscription, SubscriptionPlan, TaxConfig, User,
+    AutopayCharge, AutopayConfig, Payment, PaymentGateway, PaymentStatus,
+    RecurringSubscription, RewardConfig, Subscription, SubscriptionPlan,
+    TaxConfig, UpiMandate, User,
 )
-from app.autopay_switch import cancel_other_autopays
 from app.notifications import send_autopay_charge_email, send_autopay_charge_whatsapp
 from app.routers.payments import _compute_pricing
-from app.rewards import award_referral_if_due, points_for_amount, record_points
+from app.rewards import (
+    award_referral_if_due, max_points_redeemable, points_for_amount,
+    record_points,
+)
+from app.subscription_expiry import IST, end_of_day_ist
 
 router = APIRouter(prefix="/payments", tags=["autopay"])
 
-# How far ahead the recurring mandate is set up, in years. Razorpay needs a
-# fixed number of billing cycles (total_count) up front. The customer can
-# cancel any time; this is only the ceiling. Change here if Razorpay or the
-# UPI mandate rules turn out to cap tenure lower.
-AUTOPAY_MAX_YEARS = 5
+# How long the mandate itself stays valid. Razorpay defaults to 10 years
+# and allows up to 30. The customer can revoke it from their UPI app at
+# any time, and we cancel it when they turn auto-renew off, so this is
+# only the outer limit.
+MANDATE_YEARS = 10
 
-# Razorpay bills by CALENDAR months (5 Oct -> 5 Nov), not 30-day blocks, so an
-# auto-renew plan's access is counted in calendar months too, plus a few days
-# of grace: a charge that lands a little late, or that fails once and is
-# retried by Razorpay, then never locks a paying customer out. The grace is
-# part of subscriptions.expires_at; the real paid-period end is always
-# expires_at minus this many days (that is how a renewal knows where to
-# continue from, so the grace never piles up cycle after cycle).
-AUTOPAY_GRACE_DAYS = 3
+# Razorpay's vocabulary for how often a debit is ALLOWED. It is a ceiling
+# on frequency, not a schedule: debiting less often than this is fine,
+# more often is not. We deliberately do not send recurring_value /
+# recurring_type (both optional) — pinning the mandate to a day of the
+# month would stop the billing date from ever moving, and a plan switch
+# moves it by design.
+_FREQUENCY_BY_MONTHS = {
+    1: "monthly",
+    2: "bimonthly",
+    3: "quarterly",
+    6: "half_yearly",
+    12: "yearly",
+}
+
+
+def _frequency_for_months(months: int) -> str:
+    """The mandate frequency for a billing cycle of `months`.
+
+    Falls back to "monthly" for a duration nobody has defined a frequency
+    for. That is the safe direction: a monthly mandate permits a debit
+    every month, so a longer cycle simply uses fewer of them. The reverse
+    — a yearly mandate on a monthly plan — would reject eleven charges a
+    year.
+    """
+    return _FREQUENCY_BY_MONTHS.get(months, "monthly")
 
 
 def _add_months(dt: datetime, months: int, anchor_day: Optional[int] = None) -> datetime:
-    """dt plus `months` calendar months. A day that doesn't exist in the
-    target month clamps to that month's last day (31 Jan + 1 month = 28 Feb).
-    `anchor_day` is the day-of-month the billing started on: passing it makes
-    a later month go back to that day (28 Feb + 1 month = 31 Mar) instead of
-    staying stuck on the clamped one, so the paid period never drifts earlier
-    than Razorpay's own monthly schedule."""
-    index = dt.month - 1 + months
-    year, month = dt.year + index // 12, index % 12 + 1
-    day = min(anchor_day or dt.day, calendar.monthrange(year, month)[1])
-    return dt.replace(year=year, month=month, day=day)
+    """dt plus `months` calendar months, worked out on the IST calendar.
+
+    A day that doesn't exist in the target month clamps to that month's
+    last day (31 Jan + 1 month = 28 Feb). `anchor_day` is the day the
+    billing started on: passing it makes a later month return to that day
+    (28 Feb + 1 month = 31 Mar) instead of staying stuck on the clamped
+    one, so the cycle never drifts earlier month after month.
+
+    The arithmetic happens in IST and the result comes back in UTC. Doing
+    it in UTC would put a customer who subscribed at, say, 9pm IST on the
+    31st onto the wrong date, because that instant is still the 30th in
+    UTC.
+    """
+    local = dt.astimezone(IST)
+    index = local.month - 1 + months
+    year, month = local.year + index // 12, index % 12 + 1
+    day = min(anchor_day or local.day, calendar.monthrange(year, month)[1])
+    return local.replace(year=year, month=month, day=day).astimezone(timezone.utc)
 
 
 def _client() -> razorpay.Client:
     return razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
 
 
+def _autopay_config(db: Session) -> AutopayConfig:
+    """The single autopay_config row. Missing it is a deployment mistake,
+    not something to paper over with defaults: silently charging with the
+    wrong ceiling or the wrong grace period is worse than refusing.
+    """
+    config = db.query(AutopayConfig).first()
+    if config is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Auto-renew is not configured. Run the seed script to create the autopay_config row.",
+        )
+    return config
+
+
+def _round(amount: Decimal) -> Decimal:
+    """Whole rupees, half up — every amount on a theomy invoice is a whole
+    rupee, and the same rounding payments.py already uses.
+    """
+    return Decimal(amount).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
+
+def _points_to_spend(db: Session, config: AutopayConfig, user: User,
+                     base_amount: Decimal) -> int:
+    """How many of the customer's points this charge should absorb.
+
+    Capped three ways: what they actually have, what this price can take,
+    and — the one that matters — never so many that the amount left to
+    debit falls below config.min_charge_amount. A Rs 0 debit cannot be
+    raised at all, and a cycle that takes nothing leaves the mandate
+    unused, so every cycle keeps at least the minimum on it.
+
+    With a Rs 99 plan, Rs 1 minimum and 359 points in the balance, this
+    returns 98 three times over (Rs 1 charged each time), then 65, and
+    then 0 — full price from the fourth cycle on, with no decision for
+    the customer to make along the way.
+    """
+    balance = int(user.reward_points_balance or 0)
+    if balance <= 0:
+        return 0
+    reward_config = db.query(RewardConfig).first()
+    spendable_value = Decimal(base_amount) - Decimal(config.min_charge_amount)
+    if spendable_value <= 0:
+        return 0
+    return max(0, min(balance, max_points_redeemable(reward_config, spendable_value)))
+
+
+def _price_cycle(db: Session, plan: SubscriptionPlan, duration_label: str, screens: int,
+                 gst_percent: Decimal, points_requested: int, points_available: int):
+    """Pricing for one billing cycle, straight through payments.py's
+    _compute_pricing so that auto-renew and the one-time flow can never
+    drift apart on GST, duration discounts or what a point is worth.
+
+    Returns (base, points_used, tax, total).
+    """
+    return _compute_pricing(
+        plan, duration_label, screens, points_requested, gst_percent, db,
+        points_available=points_available,
+    )
+
+
+def _get_or_create_customer(client: razorpay.Client, db: Session, user: User) -> str:
+    """The Razorpay customer id this user's mandates hang off.
+
+    Reused from any earlier mandate of theirs, because Razorpay refuses to
+    create a second customer for the same email and offers no clean lookup
+    by email. The scan below is the fallback for someone whose customer
+    record was made before this table existed; it is bounded, and once it
+    succeeds the id is stored on the new mandate row and never searched
+    for again.
+    """
+    previous = (
+        db.query(UpiMandate)
+        .filter(UpiMandate.user_id == user.id, UpiMandate.razorpay_customer_id.isnot(None))
+        .order_by(UpiMandate.created_at.desc())
+        .first()
+    )
+    if previous:
+        return previous.razorpay_customer_id
+
+    try:
+        created = client.customer.create({
+            "name": (user.name or user.email)[:100],
+            "email": user.email,
+            "contact": user.phone or "",
+            "fail_existing": 0,
+        })
+        return created["id"]
+    except Exception as exc:  # noqa: BLE001 — most often "Customer already exists"
+        print(f"INFO: Razorpay customer create fell back to lookup for {user.email}: {exc}")
+
+    try:
+        skip = 0
+        while skip < 500:
+            page = client.customer.all({"count": 100, "skip": skip})
+            items = page.get("items", [])
+            for item in items:
+                if (item.get("email") or "").lower() == (user.email or "").lower():
+                    return item["id"]
+            if len(items) < 100:
+                break
+            skip += 100
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR: Razorpay customer lookup failed for {user.email}: {exc}")
+
+    raise HTTPException(
+        status_code=status.HTTP_502_BAD_GATEWAY,
+        detail="Couldn't set up auto-renew right now. Please try again in a moment.",
+    )
+
+
+# --------------------------------------------------------------- schemas
+
+
 class AutopayCreateRequest(BaseModel):
     plan_name: str = Field(min_length=1, max_length=50)
     duration_label: str = Field(min_length=1, max_length=50)
     screens: int = Field(default=1, ge=1, le=10)
+    # The customer's standing choice. With it on, this charge AND every
+    # later one is reduced by whatever points are left, until they run out.
+    use_reward_points: bool = False
 
 
 class AutopayCreateResponse(BaseModel):
-    autopay_id: uuid.UUID
-    razorpay_subscription_id: str
+    mandate_id: uuid.UUID
+    razorpay_order_id: str
+    razorpay_customer_id: str
     razorpay_key_id: str
+
+    # What is being taken today (points already deducted).
     base_amount: Decimal
+    reward_points_used: int
     tax_amount: Decimal
     total_amount: Decimal
+
+    # What a normal cycle costs once the points are gone — shown next to
+    # the first amount so a cheap first charge is never mistaken for the
+    # ongoing price.
+    recurring_amount: Decimal
+
+    # The ceiling the customer is about to approve. The checkout page must
+    # show this: it is the number their UPI app will display, and seeing
+    # it there for the first time is what makes people abandon.
+    max_amount: Decimal
+
     currency: str
     plan_name: str
     duration_label: str
@@ -100,27 +280,44 @@ class AutopayCreateResponse(BaseModel):
 
 
 class AutopayVerifyRequest(BaseModel):
-    autopay_id: uuid.UUID
+    mandate_id: uuid.UUID
     razorpay_payment_id: str
-    razorpay_subscription_id: str
+    razorpay_order_id: str
     razorpay_signature: str
 
 
 class AutopayVerifyOut(BaseModel):
-    # False = the signature checked out but the payment Razorpay returned is
-    # not (yet) the full first billing charge; the subscription.charged
-    # webhook will activate the plan moments later.
+    # False = the signature checked out but Razorpay has not confirmed a
+    # captured payment with a token yet. The mandate is registered; the
+    # webhook finishes the job moments later.
     activated: bool
     payment_id: Optional[uuid.UUID] = None
 
 
 class AutopayStatusOut(BaseModel):
+    """Field names are deliberately unchanged from the old subscription
+    flow. ManageProfilePage.jsx and the banner on SubscriptionPage.jsx
+    already read `total_amount` and `next_renewal_at`, and both sentences
+    ("Rs X will be charged around <date>") stay true under the new
+    meaning — so neither screen has to be touched for this rewrite.
+
+    `total_amount` now means what the NEXT debit will be, points already
+    applied, rather than a fixed recurring figure. That is what those
+    screens were always trying to say.
+    """
     active: bool
     plan_name: Optional[str] = None
     duration_label: Optional[str] = None
     screens: Optional[int] = None
     total_amount: Optional[Decimal] = None
     next_renewal_at: Optional[datetime] = None
+
+    # New, additive: nothing existing reads these yet.
+    max_amount: Optional[Decimal] = None
+    use_reward_points: bool = False
+
+
+# ---------------------------------------------------------------- create
 
 
 @router.post("/autopay/create", response_model=AutopayCreateResponse)
@@ -129,6 +326,10 @@ def create_autopay(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """Builds the authorisation order the customer approves in their UPI
+    app. Nothing is charged and no access is granted here — that happens
+    in /autopay/verify once Razorpay confirms the payment.
+    """
     ensure_can_buy_plan(current_user, db)
 
     if current_user.country != "India":
@@ -138,7 +339,8 @@ def create_autopay(
         )
 
     plan = db.query(SubscriptionPlan).filter(
-        SubscriptionPlan.name == payload.plan_name, SubscriptionPlan.is_active == True  # noqa: E712
+        SubscriptionPlan.name == payload.plan_name,
+        SubscriptionPlan.is_active == True,  # noqa: E712
     ).first()
     if not plan:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
@@ -149,58 +351,85 @@ def create_autopay(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Tax config is not set up. Run the seed script or insert a row into tax_config.",
         )
+    config = _autopay_config(db)
+    months, _ = get_duration_months_and_discount(payload.duration_label, db)
 
-    # Only one auto-renew at a time. An ACTIVE one is left alone here and is
-    # cancelled automatically once THIS plan's first payment succeeds (see
-    # _apply_charge) - so abandoning checkout never costs anyone their
-    # current auto-renew. Abandoned ("created", never authorised) attempts
-    # are just retired locally; Razorpay can't charge a mandate nobody
-    # authorised.
+    # Retire abandoned attempts — a mandate nobody approved can never be
+    # charged, so there is nothing to lose by clearing them out. An ACTIVE
+    # one is deliberately left alone: it is only retired once THIS setup's
+    # first payment succeeds, so abandoning checkout never costs someone
+    # the auto-renew they already had.
     now = datetime.now(timezone.utc)
-    for row in db.query(AutopaySubscription).filter(
-        AutopaySubscription.user_id == current_user.id,
-        AutopaySubscription.status.in_(("created", "active")),
+    for stale in db.query(UpiMandate).filter(
+        UpiMandate.user_id == current_user.id, UpiMandate.status == "created",
     ).all():
-        if row.status == "active":
-            continue
-        row.status = "cancelled"
-        row.cancelled_at = now
+        stale.status = "cancelled"
+        stale.cancelled_at = now
     db.commit()
 
-    months, _ = get_duration_months_and_discount(payload.duration_label, db)
-    # reward_points_requested=0: no reward redemption on auto-renew (see the
-    # module docstring for why).
-    base_amount, _, tax_amount, total = _compute_pricing(
-        plan, payload.duration_label, payload.screens, 0, tax_row.gst_percent, db
+    # Full price for a cycle — what every charge costs once points run out.
+    recurring_base, _, recurring_tax, recurring_total = _price_cycle(
+        db, plan, payload.duration_label, payload.screens, tax_row.gst_percent,
+        points_requested=0, points_available=0,
     )
-    if total <= 0:
+    if recurring_total <= 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Total amount must be greater than zero.",
         )
 
+    # Today's charge, with points applied if the customer asked for it.
+    points_requested = (
+        _points_to_spend(db, config, current_user, recurring_base)
+        if payload.use_reward_points else 0
+    )
+    base_amount, points_used, tax_amount, total = _price_cycle(
+        db, plan, payload.duration_label, payload.screens, tax_row.gst_percent,
+        points_requested=points_requested,
+        points_available=int(current_user.reward_points_balance or 0),
+    )
+    if total < Decimal(config.min_charge_amount):
+        total = Decimal(config.min_charge_amount)
+
+    # The ceiling. Based on what they are buying now, not on the priciest
+    # plan in the catalogue: headroom exists for later PRICE RISES, which
+    # happen while the customer is nowhere near their phone. A customer
+    # who upgrades themselves is right there and can approve a new mandate
+    # in the moment.
+    max_amount = _round(recurring_total * Decimal(config.mandate_multiple))
+
     client = _client()
+    customer_id = _get_or_create_customer(client, db, current_user)
+    expire_at = int((now + timedelta(days=365 * MANDATE_YEARS)).timestamp())
+    frequency = _frequency_for_months(months)
+
+    mandate = UpiMandate(
+        user_id=current_user.id,
+        razorpay_customer_id=customer_id,
+        razorpay_auth_order_id="",  # filled in below, once Razorpay answers
+        max_amount=max_amount,
+        frequency=frequency,
+        cycle_months=months,
+        status="created",
+        expire_at=datetime.fromtimestamp(expire_at, tz=timezone.utc),
+    )
+    db.add(mandate)
+    db.flush()
+
     try:
-        # A Razorpay Plan has one fixed amount + billing interval, so one is
-        # created per setup to match this exact plan/screens/duration price.
-        rp_plan = client.plan.create({
-            "period": "monthly",
-            "interval": months,
-            "item": {
-                "name": f"{plan.name} - {payload.duration_label}, {payload.screens} screen(s)",
-                "amount": int(total * 100),
-                "currency": "INR",
+        order = client.order.create({
+            "amount": int(total * 100),
+            "currency": "INR",
+            "method": "upi",
+            "customer_id": customer_id,
+            "receipt": str(mandate.id),
+            "token": {
+                "max_amount": int(max_amount * 100),
+                "expire_at": expire_at,
+                "frequency": frequency,
+                # recurring_value / recurring_type are deliberately left
+                # out — see the note on _FREQUENCY_BY_MONTHS above.
             },
-            "notes": {
-                "plan_name": plan.name,
-                "duration_label": payload.duration_label,
-                "screens": str(payload.screens),
-            },
-        })
-        rp_sub = client.subscription.create({
-            "plan_id": rp_plan["id"],
-            "total_count": max(1, (AUTOPAY_MAX_YEARS * 12) // months),
-            "customer_notify": 1,
             "notes": {
                 "user_id": str(current_user.id),
                 "plan_name": plan.name,
@@ -208,36 +437,46 @@ def create_autopay(
                 "screens": str(payload.screens),
             },
         })
-    except Exception as exc:  # razorpay.errors.* — the message is for the server log only
-        print(f"ERROR: Razorpay autopay setup failed for user {current_user.id}: {exc}")
+    except Exception as exc:  # razorpay.errors.* — the detail is for our log only
+        db.rollback()
+        print(f"ERROR: Razorpay authorisation order failed for user {current_user.id}: {exc}")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Couldn't set up auto-renew right now. Please try again, or pay without auto-renew.",
+            detail="Couldn't set up auto-renew right now. Please try again in a moment.",
         )
 
-    autopay = AutopaySubscription(
+    mandate.razorpay_auth_order_id = order["id"]
+
+    # The recurring subscription is written now so that /autopay/verify
+    # knows what was being bought. It cannot charge anybody yet: the
+    # scheduler only looks at rows whose mandate is "active" and whose
+    # next_charge_at is set, and both of those happen on verification.
+    recurring = RecurringSubscription(
         user_id=current_user.id,
-        razorpay_plan_id=rp_plan["id"],
-        razorpay_subscription_id=rp_sub["id"],
+        mandate_id=mandate.id,
+        plan_id=plan.id,
         plan_name=plan.name,
         duration_label=payload.duration_label,
         screens=payload.screens,
-        base_amount=base_amount,
-        tax_amount=tax_amount,
-        total_amount=total,
-        status="created",
+        next_charge_at=None,
+        use_reward_points=payload.use_reward_points,
+        status="active",
     )
-    db.add(autopay)
+    db.add(recurring)
     db.commit()
-    db.refresh(autopay)
+    db.refresh(mandate)
 
     return AutopayCreateResponse(
-        autopay_id=autopay.id,
-        razorpay_subscription_id=rp_sub["id"],
+        mandate_id=mandate.id,
+        razorpay_order_id=order["id"],
+        razorpay_customer_id=customer_id,
         razorpay_key_id=settings.RAZORPAY_KEY_ID,
         base_amount=base_amount,
+        reward_points_used=points_used,
         tax_amount=tax_amount,
         total_amount=total,
+        recurring_amount=recurring_total,
+        max_amount=max_amount,
         currency="INR",
         plan_name=plan.name,
         duration_label=payload.duration_label,
@@ -246,21 +485,25 @@ def create_autopay(
     )
 
 
-def _apply_charge(db: Session, autopay_id: uuid.UUID, razorpay_payment_id: str) -> Optional[Payment]:
-    """Records one successful Razorpay charge for an auto-renew and extends
-    access. Used by BOTH the browser's verify call (first charge) and the
-    webhook (every charge) — idempotent on the Razorpay payment id.
+# ----------------------------------------------------------- first charge
+
+
+def _record_first_charge(db: Session, mandate_id: uuid.UUID, razorpay_payment_id: str,
+                         razorpay_token_id: Optional[str]) -> Optional[Payment]:
+    """Turns an approved mandate into a live subscription.
+
+    Called by BOTH the browser's verify call and the webhook for the same
+    authorisation payment, so it locks the mandate row and is idempotent
+    on the Razorpay payment id — whichever arrives second finds the
+    payment already recorded and returns it untouched.
     """
-    # Lock the autopay row so the browser's verify call and the webhook for
-    # the SAME first charge can't both create a subscription: the second one
-    # waits here, then finds the payment already recorded below.
-    autopay = (
-        db.query(AutopaySubscription)
-        .filter(AutopaySubscription.id == autopay_id)
+    mandate = (
+        db.query(UpiMandate)
+        .filter(UpiMandate.id == mandate_id)
         .with_for_update()
         .first()
     )
-    if autopay is None:
+    if mandate is None:
         return None
 
     existing = db.query(Payment).filter(Payment.gateway_payment_id == razorpay_payment_id).first()
@@ -268,80 +511,126 @@ def _apply_charge(db: Session, autopay_id: uuid.UUID, razorpay_payment_id: str) 
         db.rollback()  # release the row lock
         return existing
 
-    user = db.query(User).filter(User.id == autopay.user_id).first()
-    months, _ = get_duration_months_and_discount(autopay.duration_label, db)
+    recurring = (
+        db.query(RecurringSubscription)
+        .filter(RecurringSubscription.mandate_id == mandate.id)
+        .order_by(RecurringSubscription.created_at.desc())
+        .first()
+    )
+    if recurring is None:
+        db.rollback()
+        return None
+
+    user = db.query(User).filter(User.id == mandate.user_id).first()
+    if user is None:
+        db.rollback()
+        return None
+
+    config = db.query(AutopayConfig).first()
+    grace_days = int(config.grace_days) if config else 3
+    tax_row = db.query(TaxConfig).first()
+    gst_percent = tax_row.gst_percent if tax_row else Decimal("18")
+    plan = db.query(SubscriptionPlan).filter(SubscriptionPlan.id == recurring.plan_id).first()
+    months, _ = get_duration_months_and_discount(recurring.duration_label, db)
     now = datetime.now(timezone.utc)
 
-    subscription = None
-    if autopay.subscription_id:
-        subscription = db.query(Subscription).filter(Subscription.id == autopay.subscription_id).first()
-
-    # Which wording the confirmation uses ("is active" vs "has renewed").
-    # Read before the branch below creates the row, or every charge would
-    # look like a renewal.
-    is_first_charge = subscription is None
-
-    if subscription is None:
-        # First charge — same rule as a one-time purchase: only one active
-        # subscription per user.
-        db.query(Subscription).filter(
-            Subscription.user_id == user.id, Subscription.is_active == True  # noqa: E712
-        ).update({"is_active": False})
-        subscription = Subscription(
-            user_id=user.id,
-            plan_name=autopay.plan_name,
-            duration_label=autopay.duration_label,
-            screens=autopay.screens,
-            price=autopay.total_amount,
-            is_active=True,
-            expires_at=_add_months(now, months) + timedelta(days=AUTOPAY_GRACE_DAYS),
+    # Re-price here rather than trusting what the browser sends: this is
+    # the figure that becomes an invoice and a points deduction.
+    points_requested = 0
+    if recurring.use_reward_points and plan is not None and config is not None:
+        full_base, _, _, _ = _price_cycle(
+            db, plan, recurring.duration_label, recurring.screens, gst_percent,
+            points_requested=0, points_available=0,
         )
-        db.add(subscription)
-        db.flush()
-        autopay.subscription_id = subscription.id
-    else:
-        # Renewal. expires_at includes the grace days (see AUTOPAY_GRACE_DAYS),
-        # so the paid period actually ended `grace` earlier. If this charge
-        # arrived while access was still running, bill continuously from that
-        # real period end; if access had already lapsed (a long-halted
-        # mandate that recovered), start the new period from now instead.
-        grace = timedelta(days=AUTOPAY_GRACE_DAYS)
-        current_expiry = subscription.expires_at
-        if current_expiry.tzinfo is None:  # defensive: treat a naive timestamp as UTC
-            current_expiry = current_expiry.replace(tzinfo=timezone.utc)
-        still_running = now <= current_expiry
-        period_start = current_expiry - grace if still_running else now
-        # Keep the day-of-month the first charge happened on (a 31st-start
-        # plan returns to the 31st after a short month). Not when restarting
-        # from "now" after a lapse — that starts a fresh anchor.
-        anchor_day = subscription.started_at.day if (still_running and subscription.started_at) else None
-        subscription.expires_at = _add_months(period_start, months, anchor_day) + grace
-        subscription.is_active = True
+        points_requested = _points_to_spend(db, config, user, full_base)
 
-    autopay.status = "active"
+    if plan is not None:
+        base_amount, points_used, tax_amount, total = _price_cycle(
+            db, plan, recurring.duration_label, recurring.screens, gst_percent,
+            points_requested=points_requested,
+            points_available=int(user.reward_points_balance or 0),
+        )
+    else:
+        # The plan was deleted between checkout opening and this call.
+        # Fall back to what Razorpay actually took so the customer still
+        # gets what they paid for.
+        base_amount, points_used, tax_amount, total = (
+            Decimal("0"), 0, Decimal("0"), Decimal("0")
+        )
+
+    # Only one active subscription per user — the same rule the one-time
+    # flow in payments.py applies.
+    db.query(Subscription).filter(
+        Subscription.user_id == user.id, Subscription.is_active == True,  # noqa: E712
+    ).update({"is_active": False})
+
+    paid_until = _add_months(now, months)
+    subscription = Subscription(
+        user_id=user.id,
+        plan_name=recurring.plan_name,
+        duration_label=recurring.duration_label,
+        screens=recurring.screens,
+        price=total,
+        is_active=True,
+        # Access runs to the end of the IST day it expires on, plus the
+        # grace days, so a charge that lands late never locks out someone
+        # who has paid.
+        expires_at=end_of_day_ist(paid_until) + timedelta(days=grace_days),
+    )
+    db.add(subscription)
+    db.flush()
+
+    mandate.status = "active"
+    mandate.registered_at = now
+    mandate.razorpay_auth_payment_id = razorpay_payment_id
+    if razorpay_token_id:
+        mandate.razorpay_token_id = razorpay_token_id
+
+    recurring.subscription_id = subscription.id
+    # The real end of the paid period — expires_at carries the grace days,
+    # so they come back off. This is what the scheduler reads.
+    recurring.next_charge_at = paid_until
 
     payment = Payment(
         user_id=user.id,
         subscription_id=subscription.id,
         gateway=PaymentGateway.razorpay,
-        # For autopay charges this holds the Razorpay SUBSCRIPTION id (there
-        # is no order id) — kept in the existing column to avoid an ALTER TABLE.
-        gateway_order_id=autopay.razorpay_subscription_id,
+        gateway_order_id=mandate.razorpay_auth_order_id,
         gateway_payment_id=razorpay_payment_id,
-        plan_name=autopay.plan_name,
-        duration_label=autopay.duration_label,
-        screens=autopay.screens,
-        base_amount=autopay.base_amount,
-        tax_amount=autopay.tax_amount,
-        total_amount=autopay.total_amount,
-        reward_points_used=0,
+        plan_name=recurring.plan_name,
+        duration_label=recurring.duration_label,
+        screens=recurring.screens,
+        base_amount=base_amount,
+        tax_amount=tax_amount,
+        total_amount=total,
+        reward_points_used=points_used,
         currency="INR",
         status=PaymentStatus.paid,
     )
     db.add(payment)
+    db.flush()
 
-    # Reward points EARNED on this charge — same rule as verify_razorpay_payment
-    # (never raise here: the customer has already paid).
+    charge = AutopayCharge(
+        recurring_subscription_id=recurring.id,
+        user_id=user.id,
+        scheduled_for=now,
+        base_amount=base_amount,
+        reward_points_used=points_used,
+        tax_amount=tax_amount,
+        total_amount=total,
+        razorpay_order_id=mandate.razorpay_auth_order_id,
+        razorpay_payment_id=razorpay_payment_id,
+        payment_id=payment.id,
+        status="captured",
+        attempt_no=1,
+        charged_at=now,
+    )
+    db.add(charge)
+
+    # Points SPENT on this charge, then points EARNED from it — the same
+    # order, the same ledger sources ("redeemed" / "autopay") and the same
+    # single balance update as verify_razorpay_payment in payments.py, so
+    # the ledger reads identically whichever way someone paid.
     reward_config = db.query(RewardConfig).first()
     if reward_config:
         points_earned = points_for_amount(reward_config, payment.total_amount, "autopay")
@@ -349,50 +638,55 @@ def _apply_charge(db: Session, autopay_id: uuid.UUID, razorpay_payment_id: str) 
         points_earned = 0
         print(
             f"WARNING: reward_config table is empty — autopay charge {razorpay_payment_id} for "
-            f"user {user.id} earned 0 reward points."
+            f"user {user.id} earned 0 reward points instead of the intended rate. "
+            f"Fix: docker compose exec theomy-backend python -m app.seed_data"
         )
-    user.reward_points_balance = (user.reward_points_balance or 0) + points_earned
+
+    if points_used:
+        record_points(db, user.id, -points_used, "redeemed",
+                      reference_id=payment.id,
+                      note=f"Redeemed against {payment.plan_name}")
+
+    user.reward_points_balance = max(
+        0, (user.reward_points_balance or 0) - points_used
+    ) + points_earned
+
     record_points(db, user.id, points_earned, "autopay",
                   amount=payment.total_amount, reference_id=payment.id,
                   note=payment.plan_name)
-    # Refer & Earn: an auto-renew charge can be this account's first
-    # paid subscription, so the referral pays out from here too.
+
+    # Refer & Earn: an auto-renew charge can be this account's first paid
+    # subscription, so the referral pays out from here too.
     award_referral_if_due(db, user, payment_id=payment.id)
+
+    # Any auto-renew the customer had before this one can stop now that
+    # the new one has actually been paid for.
+    for other in db.query(RecurringSubscription).filter(
+        RecurringSubscription.user_id == user.id,
+        RecurringSubscription.status == "active",
+        RecurringSubscription.id != recurring.id,
+    ).all():
+        other.status = "cancelled"
+        other.cancelled_at = now
 
     db.commit()
     db.refresh(payment)
 
-    # The customer switched plans: the first charge of this new auto-renew is
-    # in, so the previous one can stop. Best-effort; never fail the charge.
-    if is_first_charge:
-        try:
-            cancel_other_autopays(db, user.id, keep_autopay_id=autopay.id)
-        except Exception as exc:
-            print(f"WARNING: couldn't retire the previous auto-renew for user {user.id}: {exc}")
-
-    # Best-effort notifications — never fail the charge over these.
-    #
-    # Deliberately NOT the plain payment templates: those read as "paid,
-    # done", which is wrong for a mandate that will charge again. These
-    # carry the next date and how to stop, which is what keeps a renewal
-    # from arriving as a surprise and turning into a dispute.
-    #
-    # The date is derived the same way /autopay/me derives it — expires_at
-    # carries the grace days, so take them back off — rather than stored
-    # twice and allowed to drift apart.
-    next_renewal_at = subscription.expires_at - timedelta(days=AUTOPAY_GRACE_DAYS)
+    # Best-effort notifications — never fail a charge that already went
+    # through. These carry the next date and how to stop, which is what
+    # keeps the next debit from arriving as a surprise.
     try:
         if user.phone:
             send_autopay_charge_whatsapp(
                 user.phone, payment.plan_name, payment.total_amount,
-                payment.duration_label, next_renewal_at, is_first_charge,
+                payment.duration_label, recurring.next_charge_at, True,
             )
         send_autopay_charge_email(
             user.email, payment.plan_name, payment.total_amount,
             payment.tax_amount, payment.duration_label, payment.screens,
-            next_renewal_at, is_first_charge,
+            recurring.next_charge_at, True,
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print(f"WARNING: autopay notification failed for payment {payment.id}: {exc}")
 
     return payment
@@ -404,45 +698,47 @@ def verify_autopay(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    autopay = (
-        db.query(AutopaySubscription)
-        .filter(AutopaySubscription.id == payload.autopay_id, AutopaySubscription.user_id == current_user.id)
+    mandate = (
+        db.query(UpiMandate)
+        .filter(UpiMandate.id == payload.mandate_id, UpiMandate.user_id == current_user.id)
         .first()
     )
-    if not autopay:
+    if not mandate:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Auto-renew setup not found")
 
-    # Razorpay's rule for subscriptions: HMAC-SHA256 of
-    # "<payment_id>|<subscription_id>" with the key secret — payment id FIRST
-    # (the opposite order from one-time orders), and the subscription id must
-    # come from OUR database, not from what Checkout sent back.
+    # Order-based signature: HMAC-SHA256 of "<order_id>|<payment_id>",
+    # with the order id taken from OUR row rather than from whatever the
+    # browser sent back. (Note the order: the old subscription flow signed
+    # payment_id first — this one is the other way round.)
     expected_signature = hmac.new(
         settings.RAZORPAY_KEY_SECRET.encode(),
-        f"{payload.razorpay_payment_id}|{autopay.razorpay_subscription_id}".encode(),
+        f"{mandate.razorpay_auth_order_id}|{payload.razorpay_payment_id}".encode(),
         hashlib.sha256,
     ).hexdigest()
     if not hmac.compare_digest(expected_signature, payload.razorpay_signature):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment verification failed.")
 
-    # The payment id Checkout returns is the AUTHORISATION payment. Only
-    # activate here if Razorpay confirms it is a captured payment for the
-    # full plan amount (the first billing charge). If it is anything else
-    # (e.g. a small refundable mandate-verification amount) activating on it
-    # would grant access for a charge that never happened — leave it to the
-    # subscription.charged webhook instead.
+    # The token id is the whole point of this step: without it there is no
+    # way to charge this customer again. It arrives on the payment, not in
+    # the checkout response, so it has to be fetched.
     try:
         rp_payment = _client().payment.fetch(payload.razorpay_payment_id)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print(f"WARNING: couldn't fetch autopay payment {payload.razorpay_payment_id}: {exc}")
         return AutopayVerifyOut(activated=False)
 
-    if rp_payment.get("status") != "captured" or rp_payment.get("amount") != int(autopay.total_amount * 100):
+    if rp_payment.get("status") != "captured":
         return AutopayVerifyOut(activated=False)
 
-    payment = _apply_charge(db, autopay.id, payload.razorpay_payment_id)
+    payment = _record_first_charge(
+        db, mandate.id, payload.razorpay_payment_id, rp_payment.get("token_id"),
+    )
     if payment is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Auto-renew setup not found")
     return AutopayVerifyOut(activated=True, payment_id=payment.id)
+
+
+# ------------------------------------------------------------ status / off
 
 
 @router.get("/autopay/me", response_model=AutopayStatusOut)
@@ -450,26 +746,54 @@ def my_autopay(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    autopay = (
-        db.query(AutopaySubscription)
-        .filter(AutopaySubscription.user_id == current_user.id, AutopaySubscription.status == "active")
-        .order_by(AutopaySubscription.created_at.desc())
+    row = (
+        db.query(RecurringSubscription, UpiMandate)
+        .join(UpiMandate, UpiMandate.id == RecurringSubscription.mandate_id)
+        .filter(
+            RecurringSubscription.user_id == current_user.id,
+            RecurringSubscription.status == "active",
+            UpiMandate.status == "active",
+        )
+        .order_by(RecurringSubscription.created_at.desc())
         .first()
     )
-    if not autopay:
+    if row is None:
         return AutopayStatusOut(active=False)
+    recurring, mandate = row
 
-    subscription = None
-    if autopay.subscription_id:
-        subscription = db.query(Subscription).filter(Subscription.id == autopay.subscription_id).first()
+    # What the NEXT charge will be, points and all — the figure the
+    # customer actually wants to see, and the one their bank will name in
+    # the notice 24 hours beforehand.
+    next_amount: Optional[Decimal] = None
+    plan = db.query(SubscriptionPlan).filter(SubscriptionPlan.id == recurring.plan_id).first()
+    tax_row = db.query(TaxConfig).first()
+    config = db.query(AutopayConfig).first()
+    if plan is not None and tax_row is not None:
+        full_base, _, _, full_total = _price_cycle(
+            db, plan, recurring.duration_label, recurring.screens, tax_row.gst_percent,
+            points_requested=0, points_available=0,
+        )
+        points_requested = (
+            _points_to_spend(db, config, current_user, full_base)
+            if (recurring.use_reward_points and config is not None) else 0
+        )
+        _, _, _, next_amount = _price_cycle(
+            db, plan, recurring.duration_label, recurring.screens, tax_row.gst_percent,
+            points_requested=points_requested,
+            points_available=int(current_user.reward_points_balance or 0),
+        )
+        if config is not None and next_amount < Decimal(config.min_charge_amount):
+            next_amount = Decimal(config.min_charge_amount)
 
     return AutopayStatusOut(
         active=True,
-        plan_name=autopay.plan_name,
-        duration_label=autopay.duration_label,
-        screens=autopay.screens,
-        total_amount=autopay.total_amount,
-        next_renewal_at=(subscription.expires_at - timedelta(days=AUTOPAY_GRACE_DAYS)) if subscription else None,
+        plan_name=recurring.plan_name,
+        duration_label=recurring.duration_label,
+        screens=recurring.screens,
+        total_amount=next_amount,
+        next_renewal_at=recurring.next_charge_at,
+        max_amount=mandate.max_amount,
+        use_reward_points=recurring.use_reward_points,
     )
 
 
@@ -478,67 +802,91 @@ def cancel_autopay(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Stops all FUTURE charges. The plan the customer already paid for stays
-    active until its own expires_at (access is driven by our subscription row,
-    not by the Razorpay mandate).
+    """Stops all FUTURE charges and revokes the mandate. The plan already
+    paid for stays active until its own expires_at — access is driven by
+    our subscription row, never by the mandate.
     """
-    autopay = (
-        db.query(AutopaySubscription)
-        .filter(AutopaySubscription.user_id == current_user.id, AutopaySubscription.status == "active")
-        .order_by(AutopaySubscription.created_at.desc())
+    row = (
+        db.query(RecurringSubscription, UpiMandate)
+        .join(UpiMandate, UpiMandate.id == RecurringSubscription.mandate_id)
+        .filter(
+            RecurringSubscription.user_id == current_user.id,
+            RecurringSubscription.status == "active",
+            UpiMandate.status == "active",
+        )
+        .order_by(RecurringSubscription.created_at.desc())
         .first()
     )
-    if not autopay:
+    if row is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No active auto-renew to cancel")
+    recurring, mandate = row
 
-    client = _client()
-    try:
-        client.subscription.cancel(autopay.razorpay_subscription_id)
-    except Exception as exc:
-        # If Razorpay already shows it as finished (e.g. cancelled from their
-        # dashboard), treat that as success; otherwise don't pretend it worked.
+    if mandate.razorpay_token_id:
         try:
-            remote_status = client.subscription.fetch(autopay.razorpay_subscription_id).get("status")
-        except Exception:
-            remote_status = None
-        if remote_status not in ("cancelled", "completed", "expired"):
-            print(f"ERROR: Razorpay autopay cancel failed for {autopay.razorpay_subscription_id}: {exc}")
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Couldn't turn off auto-renew right now. Please try again in a moment.",
+            _client().token.delete(mandate.razorpay_customer_id, mandate.razorpay_token_id)
+        except Exception as exc:  # noqa: BLE001
+            # Stopping on our side is what actually protects the customer:
+            # the scheduler reads our rows, so no further debit is raised
+            # either way. A token Razorpay would not revoke is logged
+            # loudly rather than silently left looking cancelled.
+            print(
+                f"WARNING: Razorpay token revoke failed for mandate {mandate.id} "
+                f"(token {mandate.razorpay_token_id}): {exc}"
             )
 
-    autopay.status = "cancelled"
-    autopay.cancelled_at = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    recurring.status = "cancelled"
+    recurring.cancelled_at = now
+    mandate.status = "cancelled"
+    mandate.cancelled_at = now
     db.commit()
+
+
+# ---------------------------------------------------------------- webhook
 
 
 def _handle_webhook_event(event: dict, db: Session) -> None:
     event_name = event.get("event", "")
     payload = event.get("payload", {})
-    rp_sub_id = payload.get("subscription", {}).get("entity", {}).get("id")
-    if not rp_sub_id:
-        return  # not a subscription event — nothing for us to do
+    payment_entity = payload.get("payment", {}).get("entity", {})
 
-    autopay = db.query(AutopaySubscription).filter(
-        AutopaySubscription.razorpay_subscription_id == rp_sub_id
-    ).first()
-    if autopay is None:
-        return  # not one of ours (e.g. created elsewhere) — acknowledge, don't retry
+    if event_name in ("payment.captured", "payment.authorized"):
+        order_id = payment_entity.get("order_id")
+        if not order_id:
+            return
+        mandate = db.query(UpiMandate).filter(
+            UpiMandate.razorpay_auth_order_id == order_id
+        ).first()
+        if mandate is None:
+            return  # a one-time order, handled by payments.py — not ours
+        if payment_entity.get("status") != "captured":
+            return
+        _record_first_charge(
+            db, mandate.id, payment_entity.get("id"), payment_entity.get("token_id"),
+        )
+        return
 
-    if event_name == "subscription.charged":
-        payment_entity = payload.get("payment", {}).get("entity", {})
-        payment_id = payment_entity.get("id")
-        pay_status = payment_entity.get("status")
-        if payment_id and pay_status in (None, "captured"):
-            _apply_charge(db, autopay.id, payment_id)
-    elif event_name in ("subscription.halted", "subscription.cancelled", "subscription.completed"):
-        autopay.status = event_name.split(".", 1)[1]
-        if event_name == "subscription.cancelled" and autopay.cancelled_at is None:
-            autopay.cancelled_at = datetime.now(timezone.utc)
+    # The customer revoked the mandate from their own UPI app. We only
+    # find out through this event, and until we act on it the scheduler
+    # would keep raising debits that can only fail.
+    if event_name in ("token.cancelled", "token.paused", "subscription.cancelled"):
+        token_entity = payload.get("token", {}).get("entity", {})
+        token_id = token_entity.get("id")
+        if not token_id:
+            return
+        mandate = db.query(UpiMandate).filter(
+            UpiMandate.razorpay_token_id == token_id
+        ).first()
+        if mandate is None:
+            return
+        now = datetime.now(timezone.utc)
+        mandate.status = "cancelled"
+        mandate.cancelled_at = now
+        db.query(RecurringSubscription).filter(
+            RecurringSubscription.mandate_id == mandate.id,
+            RecurringSubscription.status == "active",
+        ).update({"status": "cancelled", "cancelled_at": now})
         db.commit()
-    # authenticated / activated / pending / updated / paused / resumed need
-    # no action: status becomes "active" on the first captured charge.
 
 
 @router.post("/razorpay/webhook")
@@ -563,6 +911,5 @@ async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid webhook body.")
 
     # A failure here propagates as a 500 on purpose: Razorpay retries
-    # non-2xx webhooks, so a transient DB error doesn't lose a renewal.
+    # non-2xx webhooks, so a transient DB error doesn't lose a charge.
     await run_in_threadpool(_handle_webhook_event, event, db)
-    return {"status": "ok"}

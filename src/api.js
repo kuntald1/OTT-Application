@@ -1011,25 +1011,32 @@ export function verifyRazorpayPayment({ paymentId, razorpayOrderId, razorpayPaym
   });
 }
 
-// UPI Autopay (auto-renew) — Razorpay Subscriptions. Opt-in at checkout;
-// the first charge is authorised in the customer's UPI app and Razorpay
-// then renews it automatically (renewals reach the server by webhook).
-export function createAutopaySubscription({ planName, durationLabel, screens }) {
+// UPI Autopay (auto-renew) — Razorpay Recurring Payments. The customer
+// approves a CEILING once in their UPI app (max_amount, returned by
+// /create and shown to them by their bank), and the server then raises
+// each debit itself for whatever that cycle actually costs. Checkout is
+// therefore an ORDER with recurring: 1, not a subscription id.
+export function createAutopaySubscription({ planName, durationLabel, screens, useRewardPoints = false }) {
   return request("/payments/autopay/create", {
     method: "POST",
     auth: true,
-    body: { plan_name: planName, duration_label: durationLabel, screens },
+    body: {
+      plan_name: planName,
+      duration_label: durationLabel,
+      screens,
+      use_reward_points: useRewardPoints,
+    },
   });
 }
 
-export function verifyAutopayPayment({ autopayId, razorpayPaymentId, razorpaySubscriptionId, razorpaySignature }) {
+export function verifyAutopayPayment({ mandateId, razorpayPaymentId, razorpayOrderId, razorpaySignature }) {
   return request("/payments/autopay/verify", {
     method: "POST",
     auth: true,
     body: {
-      autopay_id: autopayId,
+      mandate_id: mandateId,
       razorpay_payment_id: razorpayPaymentId,
-      razorpay_subscription_id: razorpaySubscriptionId,
+      razorpay_order_id: razorpayOrderId,
       razorpay_signature: razorpaySignature,
     },
   });
