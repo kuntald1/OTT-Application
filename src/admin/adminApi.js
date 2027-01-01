@@ -1015,6 +1015,17 @@ export function updateAdminTaxConfig(gstPercent) {
   return request("/admin/subscription-plans/tax", { method: "PUT", auth: true, body: { gst_percent: gstPercent } });
 }
 
+// --- Auto-renew (UPI Autopay charging settings) ---
+// Superadmin-only to change, same as plans and tax.
+
+export function fetchAdminAutopayConfig() {
+  return request("/admin/subscription-plans/autopay-config", { auth: true });
+}
+
+export function updateAdminAutopayConfig(config) {
+  return request("/admin/subscription-plans/autopay-config", { method: "PUT", auth: true, body: config });
+}
+
 // --- Reward Points (earn rate per purchase + what one point is worth) ---
 // Superadmin-only to change, same as plans and tax.
 

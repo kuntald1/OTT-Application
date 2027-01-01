@@ -3,11 +3,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_admin, get_current_superadmin
-from app.models import AdminUser, SubscriptionPlan, SubscriptionDuration, TaxConfig
+from app.models import AdminUser, AutopayConfig, SubscriptionPlan, SubscriptionDuration, TaxConfig
 from app.schemas import (
     SubscriptionPlanOut, SubscriptionPlanCreate, SubscriptionPlanUpdate,
     SubscriptionDurationOut, SubscriptionDurationCreate, SubscriptionDurationUpdate,
     TaxConfigOut, TaxConfigUpdate,
+    AutopayConfigOut, AutopayConfigUpdate,
 )
 
 router = APIRouter(prefix="/admin/subscription-plans", tags=["admin-subscription-plans"])
@@ -149,6 +150,51 @@ def update_tax_config(
         db.add(config)
     else:
         config.gst_percent = payload.gst_percent
+    db.commit()
+    db.refresh(config)
+    return config
+
+
+# ----------------------------------------------------------- Auto-renew
+
+@router.get("/autopay-config", response_model=AutopayConfigOut)
+def get_autopay_config_admin(
+    current_admin: AdminUser = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    config = db.query(AutopayConfig).first()
+    if not config:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Auto-renew config is not set up. Run the seed script or insert a row into autopay_config.",
+        )
+    return config
+
+
+@router.put("/autopay-config", response_model=AutopayConfigOut)
+def update_autopay_config(
+    payload: AutopayConfigUpdate,
+    current_admin: AdminUser = Depends(get_current_superadmin),
+    db: Session = Depends(get_db),
+):
+    """Single-row table, same shape as /tax above — the charging jobs
+    read it live, so a change applies to the next renewal with no
+    redeploy.
+
+    One of these settings is not like the others. mandate_multiple
+    decides the ceiling a customer approves in their UPI app, and that
+    ceiling is fixed for the life of their mandate. Changing it here
+    reaches NOBODY who has already subscribed; it only applies to people
+    who sign up afterwards. The bounds live on AutopayConfigUpdate, and
+    notify_hours_before's floor of 25 is the bank's rule rather than
+    ours — below it no debit is permitted at all.
+    """
+    config = db.query(AutopayConfig).first()
+    if not config:
+        config = AutopayConfig()
+        db.add(config)
+    for field, value in payload.model_dump().items():
+        setattr(config, field, value)
     db.commit()
     db.refresh(config)
     return config

@@ -4,6 +4,7 @@ import {
   fetchAdminSubscriptionPlans, createAdminSubscriptionPlan, updateAdminSubscriptionPlan, toggleAdminSubscriptionPlan,
   fetchAdminSubscriptionDurations, createAdminSubscriptionDuration, updateAdminSubscriptionDuration, toggleAdminSubscriptionDuration,
   fetchAdminTaxConfig, updateAdminTaxConfig,
+  fetchAdminAutopayConfig, updateAdminAutopayConfig,
 } from "./adminApi";
 
 const COLORS = { panel: "#150307", cream: "#f5ebdd", gold: "#D4AF37" };
@@ -35,6 +36,7 @@ export default function AdminSubscriptionPlansPage() {
           { id: "plans", label: "Plans" },
           { id: "durations", label: "Durations" },
           { id: "tax", label: "Tax" },
+          { id: "autopay", label: "Auto-renew" },
         ].map((t) => (
           <button
             key={t.id}
@@ -51,6 +53,7 @@ export default function AdminSubscriptionPlansPage() {
       {tab === "plans" && <PlansTab />}
       {tab === "durations" && <DurationsTab />}
       {tab === "tax" && <TaxTab />}
+      {tab === "autopay" && <AutopayTab />}
     </div>
   );
 }
@@ -563,6 +566,114 @@ function TaxTab() {
       >
         {saving ? "Saving…" : "Save"}
       </button>
+    </div>
+  );
+}
+
+// --------------------------------------------------------------- Auto-renew
+
+// The knobs the UPI Autopay charging jobs read (app/autopay_charging.py).
+// autopay_config.reminder_days is deliberately absent: nothing reads it
+// yet, and a field that silently does nothing invites someone to set it
+// and expect an email that never arrives.
+const AUTOPAY_FIELDS = [
+  {
+    key: "mandate_multiple", label: "Mandate Multiple", step: "0.1", min: 1, max: 20,
+    help: "The ceiling the customer approves in their UPI app — a ₹99 plan at 2.5 asks for ₹250. It can never be exceeded and it is fixed for life once they approve, so changing this reaches only people who subscribe afterwards.",
+  },
+  {
+    key: "grace_days", label: "Grace Days", step: "1", min: 0, max: 60,
+    help: "Extra days of access after a cycle ends, so a charge that lands late or is retried never locks out someone who has paid.",
+  },
+  {
+    key: "max_charge_attempts", label: "Max Charge Attempts", step: "1", min: 1, max: 10,
+    help: "Retries run about a day apart; after the last one the subscription is halted. Keep this roughly in step with grace days, or access ends while retries are still running.",
+  },
+  {
+    key: "min_charge_amount", label: "Minimum Charge (₹)", step: "1", min: 1, max: 1000,
+    help: "Reward points can bring a charge down to this, never to zero — a ₹0 debit cannot be raised, and a cycle that takes nothing leaves the mandate unexercised.",
+  },
+  {
+    key: "notify_hours_before", label: "Notice Hours Before", step: "1", min: 25, max: 240,
+    help: "How far ahead the pre-debit notice goes out. Must stay above 25: the bank refuses a debit raised sooner than that after the notice.",
+  },
+];
+
+function AutopayTab() {
+  const [form, setForm] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    fetchAdminAutopayConfig()
+      .then((c) => setForm({
+        mandate_multiple: String(c.mandate_multiple),
+        grace_days: String(c.grace_days),
+        max_charge_attempts: String(c.max_charge_attempts),
+        min_charge_amount: String(c.min_charge_amount),
+        notify_hours_before: String(c.notify_hours_before),
+      }))
+      .catch((err) => setError(err.message || "Couldn't load auto-renew config."))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError("");
+    setSaved(false);
+    try {
+      await updateAdminAutopayConfig({
+        mandate_multiple: Number(form.mandate_multiple),
+        grace_days: Number(form.grace_days),
+        max_charge_attempts: Number(form.max_charge_attempts),
+        min_charge_amount: Number(form.min_charge_amount),
+        notify_hours_before: Number(form.notify_hours_before),
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err) {
+      setError(err.message || "Couldn't save auto-renew config.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <p className="text-sm" style={{ color: "rgba(245,235,221,0.5)" }}>Loading…</p>;
+  if (!form) return <p className="text-sm font-medium" style={{ color: "#f87171" }}>{error}</p>;
+
+  return (
+    <div className="max-w-3xl rounded-xl p-4" style={{ background: "rgba(0,0,0,0.2)", border: "1px solid rgba(245,235,221,0.1)" }}>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {AUTOPAY_FIELDS.map((f) => (
+          <div key={f.key}>
+            <label style={labelStyle}>{f.label}</label>
+            <input
+              type="number" step={f.step} min={f.min} max={f.max}
+              value={form[f.key]} onChange={set(f.key)} style={inputStyle}
+            />
+            <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: "rgba(245,235,221,0.4)" }}>
+              {f.help}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {error && <p className="mt-3 text-xs font-medium" style={{ color: "#f87171" }}>{error}</p>}
+      {saved && <p className="mt-3 text-xs font-medium" style={{ color: "#6FCF97" }}>Saved.</p>}
+
+      <div className="mt-4 border-t pt-4" style={{ borderColor: "rgba(245,235,221,0.1)" }}>
+        <button
+          type="button" onClick={handleSave} disabled={saving}
+          className="rounded-full px-5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          style={{ background: COLORS.gold, color: "#0a0104" }}
+        >
+          {saving ? "Saving…" : "Save"}
+        </button>
+      </div>
     </div>
   );
 }

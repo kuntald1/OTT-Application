@@ -2297,3 +2297,36 @@ class BrandingOut(BaseModel):
     logo_url: Optional[str] = None
 
     model_config = {"from_attributes": True}
+
+
+class AutopayConfigOut(BaseModel):
+    """Admin > Subscription Plans > Auto-renew — the knobs the UPI
+    Autopay charging runs on.
+
+    autopay_config.reminder_days exists in the table but is deliberately
+    not exposed here: nothing reads it yet (our warning goes out with the
+    pre-debit notice), and a field that silently does nothing is worse
+    than no field at all. Add it the day the separate early reminder is
+    built.
+    """
+    mandate_multiple: Decimal
+    grace_days: int
+    min_charge_amount: Decimal
+    notify_hours_before: int
+    max_charge_attempts: int
+
+    model_config = {"from_attributes": True}
+
+
+class AutopayConfigUpdate(BaseModel):
+    # The ceiling the customer approves is what they see in their UPI
+    # app, and it never changes for them afterwards. Below 1 it would be
+    # under the plan price and every debit would fail.
+    mandate_multiple: Decimal = Field(ge=1, le=20)
+    grace_days: int = Field(ge=0, le=60)
+    min_charge_amount: Decimal = Field(ge=1, le=1000)
+    # 25 is not a preference: the bank refuses a debit raised sooner than
+    # that after the pre-debit notice, so anything lower stops renewals
+    # dead.
+    notify_hours_before: int = Field(ge=25, le=240)
+    max_charge_attempts: int = Field(ge=1, le=10)
