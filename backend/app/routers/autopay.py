@@ -76,6 +76,13 @@ router = APIRouter(prefix="/payments", tags=["autopay"])
 # only the outer limit.
 MANDATE_YEARS = 10
 
+# Kept because app/scheduler.py imports this name for the old reminder
+# job, which still runs off autopay_subscriptions. The live value now
+# lives in autopay_config.grace_days; this is the same default, and the
+# scheduler moves onto the config row when its charging job is added.
+# Removing it here takes the whole API down at startup — it did once.
+AUTOPAY_GRACE_DAYS = 3
+
 # Razorpay's vocabulary for how often a debit is ALLOWED. It is a ceiling
 # on frequency, not a schedule: debiting less often than this is fine,
 # more often is not. We deliberately do not send recurring_value /
