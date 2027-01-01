@@ -317,6 +317,14 @@ class AutopayStatusOut(BaseModel):
     max_amount: Optional[Decimal] = None
     use_reward_points: bool = False
 
+    # Auto-renew stopped because the plan now costs more than the
+    # ceiling the customer approved. `active` stays False so that every
+    # screen already gated on it keeps behaving exactly as before; the
+    # screens that want to explain the pause read this instead.
+    # `total_amount` then means what the charge WOULD have been.
+    halted: bool = False
+    access_until: Optional[datetime] = None
+
 
 class AutopayQuoteOut(BaseModel):
     """What checkout shows before the customer commits. Exactly the
@@ -840,17 +848,29 @@ def my_autopay(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    row = (
-        db.query(RecurringSubscription, UpiMandate)
-        .join(UpiMandate, UpiMandate.id == RecurringSubscription.mandate_id)
-        .filter(
-            RecurringSubscription.user_id == current_user.id,
-            RecurringSubscription.status == "active",
-            UpiMandate.status == "active",
+    def _latest(sub_status: str, mandate_status: str):
+        return (
+            db.query(RecurringSubscription, UpiMandate)
+            .join(UpiMandate, UpiMandate.id == RecurringSubscription.mandate_id)
+            .filter(
+                RecurringSubscription.user_id == current_user.id,
+                RecurringSubscription.status == sub_status,
+                UpiMandate.status == mandate_status,
+            )
+            .order_by(RecurringSubscription.created_at.desc())
+            .first()
         )
-        .order_by(RecurringSubscription.created_at.desc())
-        .first()
-    )
+
+    # A running auto-renew always wins. Only when there is none do we
+    # look for one the scheduler stopped, so that a customer who has
+    # already re-subscribed never sees the old warning.
+    row = _latest("active", "active")
+    halted = False
+    if row is None:
+        # The mandate itself is still registered at the bank — it is the
+        # amount that outgrew it, not the approval that lapsed.
+        row = _latest("halted", "active")
+        halted = row is not None
     if row is None:
         return AutopayStatusOut(active=False)
     recurring, mandate = row
@@ -879,8 +899,23 @@ def my_autopay(
         if config is not None and next_amount < Decimal(config.min_charge_amount):
             next_amount = Decimal(config.min_charge_amount)
 
+    access_until = None
+    if halted:
+        live = (
+            db.query(Subscription)
+            .filter(
+                Subscription.user_id == current_user.id,
+                Subscription.is_active == True,  # noqa: E712
+            )
+            .order_by(Subscription.expires_at.desc())
+            .first()
+        )
+        access_until = live.expires_at if live is not None else None
+
     return AutopayStatusOut(
-        active=True,
+        active=not halted,
+        halted=halted,
+        access_until=access_until,
         plan_name=recurring.plan_name,
         duration_label=recurring.duration_label,
         screens=recurring.screens,

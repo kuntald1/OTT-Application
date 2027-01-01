@@ -48,7 +48,12 @@ def cancel_other_autopays(db: Session, user_id: uuid.UUID,
     rows = (
         db.query(RecurringSubscription)
         .filter(RecurringSubscription.user_id == user_id,
-                RecurringSubscription.status == "active")
+                # "halted" counts too. A subscription the scheduler
+                # stopped is still a live row pointing at a live mandate
+                # at Razorpay; left behind, it would keep showing the
+                # paused card next to the plan the customer has just
+                # bought, and leave its mandate registered at the bank.
+                RecurringSubscription.status.in_(("active", "halted")))
         .all()
     )
     if keep_mandate_id is not None:

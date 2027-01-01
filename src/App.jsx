@@ -305,7 +305,7 @@ export default function App() {
         ) : route.view === 'eventDetail' ? (
           <EventDetailPage eventId={route.params.eventId} onBack={goBack} />
         ) : route.view === 'manageProfile' ? (
-          <ManageProfilePage onBack={goBack} />
+          <ManageProfilePage onBack={goBack} onNavigate={navigate} />
         ) : route.view === 'blogList' ? (
           <BlogListPage
             onBack={goBack}

@@ -15,7 +15,7 @@ import FamilyPinSection from "../shared/FamilyPinSection";
 // server, so it persists across refresh, logout, and other devices.
 // ---------------------------------------------------------------------------
 
-export default function ManageProfilePage({ onBack }) {
+export default function ManageProfilePage({ onBack, onNavigate }) {
   const { profile, changePhoto, updateProfile, refreshFamily } = useApp();
   const [name, setName] = useState(profile.name);
   const [email, setEmail] = useState(profile.email);
@@ -665,6 +665,48 @@ export default function ManageProfilePage({ onBack }) {
                 {autopay.next_renewal_at
                   ? `You will still be able to watch until ${new Date(autopay.next_renewal_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`
                   : "You will still be able to watch until the period you have already paid for ends."}
+              </p>
+            </div>
+          </>
+        )}
+
+        {/* Auto-renew the scheduler stopped. It only ever happens when a
+            plan's price outgrows the ceiling the customer approved in
+            their UPI app, and there is nothing they can do about it from
+            here — a mandate's ceiling cannot be raised, only replaced —
+            so the one action offered is to buy the plan again, which
+            registers a fresh mandate at the new amount. `active` is
+            false in this state, so the card above stays hidden and the
+            two cards can never appear together. */}
+        {autopay?.halted && (
+          <>
+            <div className="mb-8" />
+            <div className="rounded-2xl p-6" style={{ background: COLORS.blackSoft, border: "1px solid rgba(248,113,113,0.35)" }}>
+              <h2 className="mb-1 flex flex-wrap items-center gap-2 text-base font-semibold" style={{ color: COLORS.cream }}>
+                <RefreshCw className="h-4 w-4" style={{ color: COLORS.gold }} /> Subscription
+                <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ background: "rgba(248,113,113,0.14)", color: "#f0997b" }}>
+                  Paused
+                </span>
+              </h2>
+              <p className="mb-4 text-sm" style={{ color: "rgba(245,235,221,0.65)" }}>
+                Your {autopay.plan_name} plan now costs{" "}
+                <span style={{ color: COLORS.cream }}>₹{autopay.total_amount}</span>, more than the{" "}
+                <span style={{ color: COLORS.cream }}>₹{autopay.max_amount}</span> you approved for
+                UPI Autopay. We cannot renew it for you until you approve the new amount.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => onNavigate?.("subscription")}
+                className="rounded-full px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
+                style={{ border: `1px solid ${COLORS.gold}`, color: COLORS.gold }}
+              >
+                Set up auto-renew again
+              </button>
+              <p className="mt-3 text-xs" style={{ color: "rgba(245,235,221,0.45)" }}>
+                {autopay.access_until
+                  ? `You can watch until ${new Date(autopay.access_until).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`
+                  : "You can watch until the period you have already paid for ends."}
               </p>
             </div>
           </>
