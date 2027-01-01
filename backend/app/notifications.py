@@ -390,9 +390,22 @@ def send_price_change_email(
             f"auto-renew before then. You keep access until the period you have already paid for ends."
         )
 
+    # A price going DOWN is not bad news, and a heading that warns
+    # about it reads as tone-deaf. Same email, same facts, opposite
+    # framing.
+    heading = (
+        f"Your {plan_name} plan price is changing" if going_up
+        else f"Your {plan_name} plan is getting cheaper"
+    )
+    intro = (
+        "We are telling you now so that nothing arrives as a surprise later."
+        if going_up
+        else "Good news — your next payment will be lower than the last one."
+    )
+
     text_body = f"""Hi,
 
-The price of your theomy plan is changing.
+{"The price of your theomy plan is changing." if going_up else "Your theomy plan is getting cheaper."}
 
 Plan: {plan_name}
 Billing cycle: {duration_label}
@@ -414,9 +427,9 @@ From {when}: Rs {new_amount}
             <span style="font-size:22px; font-weight:600; color:#f5ebdd;">theomy</span>
           </td></tr>
           <tr><td style="padding:32px;">
-            <h1 style="margin:0 0 16px 0; font-size:20px; color:#f5ebdd;">Your {plan_name} plan price is changing</h1>
+            <h1 style="margin:0 0 16px 0; font-size:20px; color:#f5ebdd;">{heading}</h1>
             <p style="margin:0 0 20px 0; font-size:14px; line-height:1.6; color:rgba(245,235,221,0.75);">
-              We are telling you now so that nothing arrives as a surprise later.
+              {intro}
             </p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px; color:rgba(245,235,221,0.8);">
               <tr><td style="padding:6px 0;">Plan</td><td style="padding:6px 0; text-align:right; font-weight:600;">{plan_name}</td></tr>

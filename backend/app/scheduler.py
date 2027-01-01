@@ -44,10 +44,13 @@ POLL_INTERVAL_SECONDS = 60
 AUTOPAY_NOTIFY_POLL_SECONDS = 3600
 AUTOPAY_DEBIT_POLL_SECONDS = 900
 
-# Price-change emails. Ten minutes rather than an hour: an admin who has
-# just raised a price wants to see that the telling has started, and the
-# query finds nothing on every other run.
-PRICE_CHANGE_POLL_SECONDS = 600
+# Price-change emails. A minute rather than an hour: an admin who has
+# just changed a price wants to see the telling start, and a customer
+# who is about to pay more should hear from us as early as possible.
+# Cheap enough to leave here — the query is one indexed lookup for rows
+# with emails_started_at still null, and it finds nothing almost every
+# time it runs.
+PRICE_CHANGE_POLL_SECONDS = 60
 
 
 def publish_due_scheduled_videos():
