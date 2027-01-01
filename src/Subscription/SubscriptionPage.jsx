@@ -1024,27 +1024,22 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
             style={{ background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.4)" }}
           >
             <RefreshCw className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
+            {/* Three things, in one breath: what recurs, what the UPI
+                app is about to ask for, and how to stop. The ceiling
+                sentence earns its place because the customer is about
+                to see a number here they did not expect — leaving it
+                out is what makes people abandon at the UPI screen. */}
             <span className="flex-1 text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.8)" }}>
-              Renews automatically — ₹{shownRecurringInr} every {duration.label.toLowerCase()} by UPI Autopay.
-              {/* Capped at a year's worth. The true figure can be
-                  absurd on a cheap plan — 360 points against a Rs 6
-                  cycle is 71 charges — and a number that large reads
-                  as a glitch rather than a benefit. */}
-              {shownPointsUsed > 0 && cyclesCovered > 0 && (
-                <> Your points cover the next {Math.min(cyclesCovered, 12)}
-                  {cyclesCovered > 12 ? "+" : ""}{" "}
-                  {cyclesCovered === 1 ? "charge" : "charges"} too.</>
-              )}
-              {" "}You approve the mandate once in your UPI app. We message you before every charge, and
-              you can turn it off any time from <span style={{ color: COLORS.gold }}>Manage Profile</span>.
+              Renews automatically — <span style={{ color: COLORS.cream }}>₹{shownRecurringInr}</span>
+              {" "}every {duration.label.toLowerCase()}, and we tell you before each charge.
               {mandateCeilingInr !== null && (
                 <>
-                  <br /><br />
-                  Your UPI app will ask you to approve{" "}
-                  <span style={{ color: COLORS.cream }}>up to ₹{mandateCeilingInr} every {duration.label.toLowerCase()}</span>
-                  {" "}— that is the limit, not the price. We only ever take the amount shown here.
+                  {" "}Your UPI app will ask you to approve{" "}
+                  <span style={{ color: COLORS.cream }}>up to ₹{mandateCeilingInr}</span>
+                  {" "}— that is the limit, not the price.
                 </>
               )}
+              {" "}Turn it off any time from <span style={{ color: COLORS.gold }}>Manage Profile</span>.
             </span>
           </div>
         )}
@@ -1065,9 +1060,16 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
                 />
                 Use my {rewardPoints} reward point{rewardPoints > 1 ? "s" : ""}
               </label>
+              {/* The "and the next N" count lives here rather than in
+                  the auto-renew box above: it is a fact about their
+                  points, and that box has three things to say already.
+                  Capped at a year — 360 points against a Rs 6 cycle is
+                  71 charges, which reads as a glitch. */}
               <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: "rgba(245,235,221,0.5)" }}>
-                Worth ₹{Math.round(rewardPoints * pointValue)}. We take what this charge needs and keep
-                the rest for next time, until they run out.
+                Worth ₹{Math.round(rewardPoints * pointValue)}
+                {usePoints && cyclesCovered > 0
+                  ? ` — covers this charge and the next ${Math.min(cyclesCovered, 12)}${cyclesCovered > 12 ? "+" : ""}.`
+                  : ". We use what this charge needs and keep the rest for next time."}
               </p>
             </div>
           </div>
