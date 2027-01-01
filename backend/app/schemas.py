@@ -2330,3 +2330,19 @@ class AutopayConfigUpdate(BaseModel):
     # dead.
     notify_hours_before: int = Field(ge=25, le=240)
     max_charge_attempts: int = Field(ge=1, le=10)
+
+
+class PlanPriceImpactOut(BaseModel):
+    """Answer to "who would this price change reach?", asked before the
+    admin saves it.
+
+    over_ceiling_count is the group whose approved mandate ceiling is
+    below the new price: their renewals cannot be charged at all until
+    they approve a fresh mandate, so it is worth seeing before the
+    change goes in rather than in a week of failed debits.
+    """
+    plan_name: str
+    current_base_price: Decimal
+    new_base_price: Decimal
+    affected_subscriber_count: int
+    over_ceiling_count: int

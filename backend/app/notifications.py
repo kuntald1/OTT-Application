@@ -336,6 +336,110 @@ period you have already paid for ends.
         pass
 
 
+def send_price_change_email(
+    to_email: str, plan_name: str, old_amount, new_amount, duration_label: str,
+    next_charge_at, needs_new_mandate: bool = False,
+) -> None:
+    """Told before the bank tells them.
+
+    A price change reaches existing subscribers at their next renewal,
+    automatically — nothing needs their approval as long as the new
+    figure sits under the ceiling they already agreed to. That is
+    convenient and it is exactly why this email exists: without it, the
+    first they hear of a higher price is their bank's pre-debit warning
+    24 hours beforehand, with a cancel button next to it. People cancel.
+
+    `needs_new_mandate` flips the message for the minority whose ceiling
+    the new price exceeds. For them the renewal cannot go through at
+    all, so the email has to ask for something rather than just inform.
+    """
+    when = _ist_date(next_charge_at, "%d %B %Y") if next_charge_at else "your next renewal"
+    going_up = float(new_amount) > float(old_amount)
+    subject = (
+        f"Action needed: re-approve your theomy {plan_name} plan"
+        if needs_new_mandate
+        else f"Your theomy {plan_name} plan "
+             + ("price is changing" if going_up else "is getting cheaper")
+    )
+
+    if needs_new_mandate:
+        ask_text = (
+            f"Your current UPI Autopay approval is not high enough for the new amount,\n"
+            f"so the renewal on {when} cannot go through on its own. To keep watching,\n"
+            f"open theomy.com, go to Manage Profile and set up auto-renew again at the\n"
+            f"new price. It takes a moment in your UPI app."
+        )
+        ask_html = (
+            f"Your current UPI Autopay approval is not high enough for the new amount, so the "
+            f"renewal on <strong style=\"color:#f5ebdd;\">{when}</strong> cannot go through on its "
+            f"own. To keep watching, open <strong style=\"color:#f5ebdd;\">Manage Profile</strong> on "
+            f"theomy.com and set up auto-renew again at the new price."
+        )
+    else:
+        ask_text = (
+            f"There is nothing to do. Your next payment on {when} will be Rs {new_amount},\n"
+            f"and everything else stays as it is.\n\n"
+            f"If you would rather stop, open Manage Profile on theomy.com and turn off\n"
+            f"auto-renew before {when}. You keep access until the period you have already\n"
+            f"paid for ends."
+        )
+        ask_html = (
+            f"There is nothing to do — your next payment on <strong style=\"color:#f5ebdd;\">{when}"
+            f"</strong> will be the new amount. If you would rather stop, open "
+            f"<strong style=\"color:#f5ebdd;\">Manage Profile</strong> on theomy.com and turn off "
+            f"auto-renew before then. You keep access until the period you have already paid for ends."
+        )
+
+    text_body = f"""Hi,
+
+The price of your theomy plan is changing.
+
+Plan: {plan_name}
+Billing cycle: {duration_label}
+Was: Rs {old_amount}
+From {when}: Rs {new_amount}
+
+{ask_text}
+
+— theomy
+"""
+    html_body = f"""\
+<!DOCTYPE html>
+<html>
+  <body style="margin:0; padding:0; background-color:#0a0104; font-family: 'Segoe UI', Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0104; padding: 40px 0;">
+      <tr><td align="center">
+        <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="background-color:#150307; border:1px solid rgba(212,175,55,0.25); border-radius:16px; overflow:hidden;">
+          <tr><td style="background:linear-gradient(135deg,#73001E,#4a0113); padding:28px 32px;">
+            <span style="font-size:22px; font-weight:600; color:#f5ebdd;">theomy</span>
+          </td></tr>
+          <tr><td style="padding:32px;">
+            <h1 style="margin:0 0 16px 0; font-size:20px; color:#f5ebdd;">Your {plan_name} plan price is changing</h1>
+            <p style="margin:0 0 20px 0; font-size:14px; line-height:1.6; color:rgba(245,235,221,0.75);">
+              We are telling you now so that nothing arrives as a surprise later.
+            </p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px; color:rgba(245,235,221,0.8);">
+              <tr><td style="padding:6px 0;">Plan</td><td style="padding:6px 0; text-align:right; font-weight:600;">{plan_name}</td></tr>
+              <tr><td style="padding:6px 0;">Billing cycle</td><td style="padding:6px 0; text-align:right;">{duration_label}</td></tr>
+              <tr><td style="padding:6px 0;">Was</td><td style="padding:6px 0; text-align:right; text-decoration:line-through;">&#8377;{old_amount}</td></tr>
+              <tr><td style="padding:10px 0 0 0; border-top:1px solid rgba(245,235,221,0.15); font-weight:700; color:#D4AF37;">From {when}</td><td style="padding:10px 0 0 0; border-top:1px solid rgba(245,235,221,0.15); text-align:right; font-weight:700; color:#D4AF37;">&#8377;{new_amount}</td></tr>
+            </table>
+            <p style="margin:24px 0 0 0; font-size:13px; line-height:1.6; color:rgba(245,235,221,0.75);">
+              {ask_html}
+            </p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>
+"""
+    try:
+        _send_email(to_email, subject, text_body, html_body)
+    except Exception:
+        pass
+
+
 def send_withdrawal_paid_whatsapp(to_phone: str, amount_rupees) -> None:
     """WhatsApp confirmation once an admin has actually sent a
     withdrawal payment manually (bank transfer/UPI, since RazorpayX

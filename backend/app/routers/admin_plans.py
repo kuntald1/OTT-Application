@@ -1,14 +1,20 @@
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.duration_pricing import get_duration_months_and_discount
 from app.deps import get_current_admin, get_current_superadmin
-from app.models import AdminUser, AutopayConfig, SubscriptionPlan, SubscriptionDuration, TaxConfig
+from app.models import (
+    AdminUser, AutopayConfig, PlanPriceChange, RecurringSubscription, SubscriptionPlan,
+    SubscriptionDuration, TaxConfig, UpiMandate,
+)
 from app.schemas import (
     SubscriptionPlanOut, SubscriptionPlanCreate, SubscriptionPlanUpdate,
     SubscriptionDurationOut, SubscriptionDurationCreate, SubscriptionDurationUpdate,
     TaxConfigOut, TaxConfigUpdate,
-    AutopayConfigOut, AutopayConfigUpdate,
+    AutopayConfigOut, AutopayConfigUpdate, PlanPriceImpactOut,
 )
 
 router = APIRouter(prefix="/admin/subscription-plans", tags=["admin-subscription-plans"])
@@ -200,6 +206,59 @@ def update_autopay_config(
     return config
 
 
+@router.get("/{plan_id}/price-impact", response_model=PlanPriceImpactOut)
+def plan_price_impact(
+    plan_id: str,
+    new_base_price: Decimal,
+    new_per_extra_screen: Decimal = Decimal("0"),
+    current_admin: AdminUser = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    """Who a price change would reach, asked BEFORE it is saved.
+
+    The admin screen calls this when the price field is edited and shows
+    the answer in the confirmation step. A typed figure becomes real
+    money taken from real people at their next renewal, and the cheapest
+    moment to catch a wrong one is before Save.
+
+    `over_ceiling_count` is the group that matters most: subscribers
+    whose approved mandate ceiling is below the new price. Their debits
+    would simply be refused by the bank, and they have to approve a
+    fresh mandate before they can be charged at all.
+    """
+    plan = db.query(SubscriptionPlan).filter(SubscriptionPlan.id == plan_id).first()
+    if not plan:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+
+    rows = (
+        db.query(RecurringSubscription, UpiMandate)
+        .join(UpiMandate, UpiMandate.id == RecurringSubscription.mandate_id)
+        .filter(RecurringSubscription.plan_id == plan.id,
+                RecurringSubscription.status == "active")
+        .all()
+    )
+
+    tax_row = db.query(TaxConfig).first()
+    gst = Decimal(tax_row.gst_percent) if tax_row else Decimal("18")
+
+    over_ceiling = 0
+    for recurring, mandate in rows:
+        months, discount = get_duration_months_and_discount(recurring.duration_label, db)
+        monthly = Decimal(new_base_price) + (recurring.screens - 1) * Decimal(new_per_extra_screen)
+        base = (monthly * months * (Decimal("1") - Decimal(str(discount)))).quantize(Decimal("1"))
+        total = (base + base * gst / Decimal("100")).quantize(Decimal("1"))
+        if total > Decimal(mandate.max_amount):
+            over_ceiling += 1
+
+    return PlanPriceImpactOut(
+        plan_name=plan.name,
+        current_base_price=Decimal(plan.base_price),
+        new_base_price=Decimal(new_base_price),
+        affected_subscriber_count=len(rows),
+        over_ceiling_count=over_ceiling,
+    )
+
+
 # ------------------------------------------------------- Plans (catch-all)
 # Declared LAST — "/{plan_id}" is a single-segment catch-all that must
 # not risk shadowing any literal path above it (see route-ordering note
@@ -229,8 +288,45 @@ def update_plan(
         duplicate = db.query(SubscriptionPlan).filter(SubscriptionPlan.name == data["name"], SubscriptionPlan.id != plan.id).first()
         if duplicate:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A plan with this name already exists.")
+
+    old_base = Decimal(plan.base_price)
+    old_screen = Decimal(plan.per_extra_screen)
+
     for field, value in data.items():
         setattr(plan, field, value)
+
+    # A price change reaches people who are already subscribed: their
+    # next auto-renew is priced from the plan, live, so the new figure
+    # applies from their next charge. That is the behaviour the client
+    # asked for, and it is exactly why it cannot be silent — the first
+    # those customers would otherwise hear of it is their bank warning
+    # them 24 hours before more money leaves than last month.
+    #
+    # The row written here is the instruction to tell them. The sending
+    # itself is a scheduler job, because a plan with ten thousand
+    # subscribers must not hold an admin's Save button open while SMTP
+    # works through them one at a time.
+    price_changed = (
+        Decimal(plan.base_price) != old_base
+        or Decimal(plan.per_extra_screen) != old_screen
+    )
+    if price_changed:
+        affected = (
+            db.query(RecurringSubscription)
+            .filter(RecurringSubscription.plan_id == plan.id,
+                    RecurringSubscription.status == "active")
+            .count()
+        )
+        db.add(PlanPriceChange(
+            plan_id=plan.id,
+            plan_name=plan.name,
+            admin_id=current_admin.id,
+            old_base_price=old_base,
+            new_base_price=Decimal(plan.base_price),
+            old_per_extra_screen=old_screen,
+            new_per_extra_screen=Decimal(plan.per_extra_screen),
+            affected_subscriber_count=affected,
+        ))
 
     db.commit()
     db.refresh(plan)

@@ -25,6 +25,7 @@ from app.database import SessionLocal
 from app.models import Video, VideoStatus
 from app.autopay_charging import (
     debit_notified_autopay_charges, notify_due_autopay_charges,
+    send_pending_price_change_notices,
 )
 from app.routers.recommendations import compute_and_store_embedding
 
@@ -42,6 +43,11 @@ POLL_INTERVAL_SECONDS = 60
 # until the next hour; it is a cheap query that usually finds nothing.
 AUTOPAY_NOTIFY_POLL_SECONDS = 3600
 AUTOPAY_DEBIT_POLL_SECONDS = 900
+
+# Price-change emails. Ten minutes rather than an hour: an admin who has
+# just raised a price wants to see that the telling has started, and the
+# query finds nothing on every other run.
+PRICE_CHANGE_POLL_SECONDS = 600
 
 
 def publish_due_scheduled_videos():
@@ -97,11 +103,18 @@ def start_scheduler():
         id="debit_notified_autopay_charges",
         next_run_time=datetime.now(timezone.utc),
     )
+    _scheduler.add_job(
+        send_pending_price_change_notices, "interval",
+        seconds=PRICE_CHANGE_POLL_SECONDS,
+        id="send_pending_price_change_notices",
+        next_run_time=datetime.now(timezone.utc),
+    )
     _scheduler.start()
     logger.info(
         "Scheduler started — video auto-publish every %ss, autopay notices every %ss, "
-        "autopay debits every %ss",
+        "autopay debits every %ss, price-change emails every %ss",
         POLL_INTERVAL_SECONDS, AUTOPAY_NOTIFY_POLL_SECONDS, AUTOPAY_DEBIT_POLL_SECONDS,
+        PRICE_CHANGE_POLL_SECONDS,
     )
 
 

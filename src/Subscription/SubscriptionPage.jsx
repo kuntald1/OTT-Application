@@ -1026,8 +1026,14 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
             <RefreshCw className="mt-0.5 h-4 w-4 flex-shrink-0" style={{ color: COLORS.gold }} />
             <span className="flex-1 text-xs leading-relaxed" style={{ color: "rgba(245,235,221,0.8)" }}>
               Renews automatically — ₹{shownRecurringInr} every {duration.label.toLowerCase()} by UPI Autopay.
+              {/* Capped at a year's worth. The true figure can be
+                  absurd on a cheap plan — 360 points against a Rs 6
+                  cycle is 71 charges — and a number that large reads
+                  as a glitch rather than a benefit. */}
               {shownPointsUsed > 0 && cyclesCovered > 0 && (
-                <> Your points cover the next {cyclesCovered} {cyclesCovered === 1 ? "charge" : "charges"} too.</>
+                <> Your points cover the next {Math.min(cyclesCovered, 12)}
+                  {cyclesCovered > 12 ? "+" : ""}{" "}
+                  {cyclesCovered === 1 ? "charge" : "charges"} too.</>
               )}
               {" "}You approve the mandate once in your UPI app. We message you before every charge, and
               you can turn it off any time from <span style={{ color: COLORS.gold }}>Manage Profile</span>.
@@ -1035,7 +1041,7 @@ function CheckoutModal({ plan, duration, screens, taxConfig, rewardPoints, point
                 <>
                   <br /><br />
                   Your UPI app will ask you to approve{" "}
-                  <span style={{ color: COLORS.cream }}>up to ₹{mandateCeilingInr} per {duration.label.toLowerCase()}</span>
+                  <span style={{ color: COLORS.cream }}>up to ₹{mandateCeilingInr} every {duration.label.toLowerCase()}</span>
                   {" "}— that is the limit, not the price. We only ever take the amount shown here.
                 </>
               )}

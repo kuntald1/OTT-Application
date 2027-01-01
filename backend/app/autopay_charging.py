@@ -34,12 +34,13 @@ from app.database import SessionLocal
 from app.duration_pricing import get_duration_months_and_discount
 from app.models import (
     AutopayCharge, AutopayConfig, Payment, PaymentGateway, PaymentStatus,
-    RecurringSubscription, RewardConfig, Subscription, SubscriptionPlan,
-    TaxConfig, UpiMandate, User,
+    PlanPriceChange, PriceChangeNotice, RecurringSubscription, RewardConfig,
+    Subscription, SubscriptionPlan, TaxConfig, UpiMandate, User,
 )
 from app.notifications import (
     send_autopay_charge_email, send_autopay_charge_whatsapp,
     send_autopay_reminder_email, send_autopay_reminder_whatsapp,
+    send_price_change_email,
 )
 from app.rewards import award_referral_if_due, points_for_amount, record_points
 from app.routers.autopay import (
@@ -592,3 +593,107 @@ def fail_charge_by_order(db, razorpay_order_id: str, reason: str) -> None:
     if recurring is None:
         return
     _mark_charge_failed(db, charge, recurring, reason)
+
+
+# --------------------------------------------------- price change notices
+
+
+def send_pending_price_change_notices():
+    """Email everyone a price change reaches.
+
+    Triggered by a row in plan_price_changes, which the admin screen
+    writes when a price is saved. Sending happens here rather than in
+    that request because a plan with thousands of subscribers would
+    otherwise hold the Save button open while SMTP works through them.
+
+    price_change_notices is the guard: one row per person per change,
+    with a unique constraint behind it, so a run that dies half way
+    resumes instead of emailing the first half twice.
+
+    The message differs for the minority whose approved ceiling is below
+    the new price. Their renewal cannot go through at all, so they are
+    asked to re-approve rather than simply told.
+    """
+    try:
+        db = SessionLocal()
+    except Exception:
+        logger.exception("send_pending_price_change_notices: couldn't open a database session")
+        return
+
+    try:
+        pending = (
+            db.query(PlanPriceChange)
+            .filter(PlanPriceChange.emails_started_at.is_(None))
+            .order_by(PlanPriceChange.changed_at)
+            .all()
+        )
+        if not pending:
+            return
+
+        tax_row = db.query(TaxConfig).first()
+        gst = Decimal(tax_row.gst_percent) if tax_row else Decimal("18")
+
+        for change in pending:
+            change.emails_started_at = datetime.now(timezone.utc)
+            db.commit()
+
+            plan = db.query(SubscriptionPlan).filter(
+                SubscriptionPlan.id == change.plan_id
+            ).first()
+            if plan is None:
+                continue
+
+            rows = (
+                db.query(RecurringSubscription, UpiMandate, User)
+                .join(UpiMandate, UpiMandate.id == RecurringSubscription.mandate_id)
+                .join(User, User.id == RecurringSubscription.user_id)
+                .filter(RecurringSubscription.plan_id == change.plan_id,
+                        RecurringSubscription.status == "active")
+                .all()
+            )
+
+            for recurring, mandate, user in rows:
+                already = (
+                    db.query(PriceChangeNotice)
+                    .filter(PriceChangeNotice.price_change_id == change.id,
+                            PriceChangeNotice.user_id == user.id)
+                    .first()
+                )
+                if already:
+                    continue
+
+                months, discount = get_duration_months_and_discount(recurring.duration_label, db)
+
+                def _cycle_total(base_price, per_screen):
+                    monthly = Decimal(base_price) + (recurring.screens - 1) * Decimal(per_screen)
+                    base = (monthly * months * (Decimal("1") - Decimal(str(discount)))).quantize(Decimal("1"))
+                    return (base + base * gst / Decimal("100")).quantize(Decimal("1"))
+
+                old_total = _cycle_total(change.old_base_price, change.old_per_extra_screen)
+                new_total = _cycle_total(change.new_base_price, change.new_per_extra_screen)
+                if old_total == new_total:
+                    continue  # their screen count makes this change a no-op
+
+                notice = PriceChangeNotice(price_change_id=change.id, user_id=user.id)
+                db.add(notice)
+                try:
+                    db.commit()
+                except IntegrityError:
+                    db.rollback()  # another run got there first
+                    continue
+
+                try:
+                    send_price_change_email(
+                        user.email, recurring.plan_name, old_total, new_total,
+                        recurring.duration_label, recurring.next_charge_at,
+                        needs_new_mandate=new_total > Decimal(mandate.max_amount),
+                    )
+                except Exception:
+                    logger.exception("Price change email failed for user %s", user.id)
+
+            logger.info("Price change notices sent for %s (%s subscribers)",
+                        change.plan_name, len(rows))
+    except Exception:
+        logger.exception("send_pending_price_change_notices failed")
+    finally:
+        db.close()
