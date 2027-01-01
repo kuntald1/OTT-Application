@@ -60,6 +60,7 @@ from app.models import (
     RecurringSubscription, RewardConfig, Subscription, SubscriptionPlan,
     TaxConfig, UpiMandate, User,
 )
+from app.autopay_switch import cancel_other_autopays
 from app.notifications import send_autopay_charge_email, send_autopay_charge_whatsapp
 from app.routers.payments import _compute_pricing
 from app.rewards import (
@@ -75,13 +76,6 @@ router = APIRouter(prefix="/payments", tags=["autopay"])
 # any time, and we cancel it when they turn auto-renew off, so this is
 # only the outer limit.
 MANDATE_YEARS = 10
-
-# Kept because app/scheduler.py imports this name for the old reminder
-# job, which still runs off autopay_subscriptions. The live value now
-# lives in autopay_config.grace_days; this is the same default, and the
-# scheduler moves onto the config row when its charging job is added.
-# Removing it here takes the whole API down at startup — it did once.
-AUTOPAY_GRACE_DAYS = 3
 
 # Razorpay's vocabulary for how often a debit is ALLOWED. It is a ceiling
 # on frequency, not a schedule: debiting less often than this is fine,
@@ -666,18 +660,18 @@ def _record_first_charge(db: Session, mandate_id: uuid.UUID, razorpay_payment_id
     # subscription, so the referral pays out from here too.
     award_referral_if_due(db, user, payment_id=payment.id)
 
-    # Any auto-renew the customer had before this one can stop now that
-    # the new one has actually been paid for.
-    for other in db.query(RecurringSubscription).filter(
-        RecurringSubscription.user_id == user.id,
-        RecurringSubscription.status == "active",
-        RecurringSubscription.id != recurring.id,
-    ).all():
-        other.status = "cancelled"
-        other.cancelled_at = now
-
     db.commit()
     db.refresh(payment)
+
+    # Any auto-renew the customer had before this one can stop now that
+    # the new one has actually been paid for — and its mandate is
+    # revoked at Razorpay, so it disappears from their UPI app instead
+    # of sitting there looking like a second live AutoPay. Best-effort:
+    # never fail a charge that has already gone through.
+    try:
+        cancel_other_autopays(db, user.id, keep_mandate_id=mandate.id)
+    except Exception as exc:  # noqa: BLE001
+        print(f"WARNING: couldn't retire the previous auto-renew for user {user.id}: {exc}")
 
     # Best-effort notifications — never fail a charge that already went
     # through. These carry the next date and how to stop, which is what

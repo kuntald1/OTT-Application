@@ -1,13 +1,26 @@
-"""Switching subscription plans while an auto-renew (UPI Autopay) is on.
+"""Retiring an auto-renew the customer has replaced.
 
-A customer who has auto-renew on and buys a DIFFERENT subscription plan used to
-be refused ("Cancel it first"). Now the purchase goes ahead and the old mandate
-is cancelled for them - but only AFTER the new plan's first payment has
-succeeded. Cancelling earlier would leave someone with no auto-renew at all if
-they abandoned checkout half way.
+A customer who already has auto-renew on and then buys a different plan
+used to be refused ("cancel it first"). Instead the purchase goes ahead
+and the old one is retired for them — but only AFTER the new plan's
+first payment has succeeded, so abandoning checkout half way never costs
+anyone the auto-renew they already had.
 
-Pay-per-video and pay-per-stream are one-time orders and never come through
-here: buying one of those leaves the subscription and its auto-renew alone.
+Rewritten in January 2027 for the variable-mandate flow. Two things
+changed, and the second is the reason this file was worth rewriting
+rather than deleting:
+
+  * it reads recurring_subscriptions, not the retired
+    autopay_subscriptions table;
+  * it now REVOKES the old mandate at Razorpay. Cancelling only on our
+    side stops the debits, but the mandate itself stays live in the
+    customer's UPI app — so someone who switched plans twice would see
+    three AutoPay entries for theomy sitting in PhonePe and have no way
+    to tell which one is real. Nothing would charge them twice; it
+    simply looks alarming, which is its own kind of harm.
+
+Pay-per-video and pay-per-stream are one-time orders and never come
+through here: buying one leaves the subscription and its mandate alone.
 """
 import uuid
 from datetime import datetime, timezone
@@ -17,42 +30,52 @@ import razorpay
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import AutopaySubscription
+from app.models import RecurringSubscription, UpiMandate
 
 
-def cancel_other_autopays(db: Session, user_id: uuid.UUID, keep_autopay_id: Optional[uuid.UUID] = None) -> None:
-    """Cancel every ACTIVE auto-renew of this user except `keep_autopay_id`.
+def cancel_other_autopays(db: Session, user_id: uuid.UUID,
+                          keep_mandate_id: Optional[uuid.UUID] = None) -> None:
+    """Cancel every ACTIVE auto-renew of this user except the one on
+    `keep_mandate_id`, and revoke each retired mandate at Razorpay.
 
-    Same Razorpay call and same "already finished on their side counts as
-    cancelled" rule as POST /payments/autopay/cancel. A mandate Razorpay will
-    not cancel is left as it is - still "active", so it stays visible and the
-    customer can turn it off from Manage Profile - and is logged loudly. It
-    never raises: the caller's payment has already succeeded.
+    Never raises. Every caller is a payment that has ALREADY succeeded,
+    and a customer who has just paid should not see an error because a
+    mandate somewhere else could not be tidied up. A mandate Razorpay
+    refuses to revoke is logged loudly and still marked cancelled on our
+    side, so no further debit is raised against it either way — the
+    scheduler reads our rows, not Razorpay's.
     """
-    rows = db.query(AutopaySubscription).filter(
-        AutopaySubscription.user_id == user_id,
-        AutopaySubscription.status == "active",
-    ).all()
-    rows = [r for r in rows if keep_autopay_id is None or r.id != keep_autopay_id]
+    rows = (
+        db.query(RecurringSubscription)
+        .filter(RecurringSubscription.user_id == user_id,
+                RecurringSubscription.status == "active")
+        .all()
+    )
+    if keep_mandate_id is not None:
+        rows = [r for r in rows if r.mandate_id != keep_mandate_id]
     if not rows:
         return
 
-    client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
     now = datetime.now(timezone.utc)
+    mandate_ids = {r.mandate_id for r in rows}
     for row in rows:
-        try:
-            client.subscription.cancel(row.razorpay_subscription_id)
-        except Exception as exc:
-            try:
-                remote_status = client.subscription.fetch(row.razorpay_subscription_id).get("status")
-            except Exception:
-                remote_status = None
-            if remote_status not in ("cancelled", "completed", "expired"):
-                print(
-                    f"ERROR: could not cancel old auto-renew {row.razorpay_subscription_id} for user "
-                    f"{user_id} after a plan switch - cancel it by hand in the Razorpay dashboard: {exc}"
-                )
-                continue
         row.status = "cancelled"
         row.cancelled_at = now
+
+    client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+    for mandate in db.query(UpiMandate).filter(UpiMandate.id.in_(mandate_ids)).all():
+        if mandate.status != "active":
+            continue
+        if mandate.razorpay_token_id and mandate.razorpay_customer_id:
+            try:
+                client.token.delete(mandate.razorpay_customer_id, mandate.razorpay_token_id)
+            except Exception as exc:  # noqa: BLE001
+                print(
+                    f"WARNING: couldn't revoke mandate {mandate.id} at Razorpay "
+                    f"(token {mandate.razorpay_token_id}) — it will stay visible in the "
+                    f"customer's UPI app even though nothing will charge it: {exc}"
+                )
+        mandate.status = "cancelled"
+        mandate.cancelled_at = now
+
     db.commit()

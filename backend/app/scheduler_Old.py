@@ -27,6 +27,9 @@ from app.models import (
     AutopayRenewalReminder, AutopaySubscription, Subscription, User, Video, VideoStatus,
 )
 from app.notifications import send_autopay_reminder_email, send_autopay_reminder_whatsapp
+from app.autopay_charging import (
+    debit_notified_autopay_charges, notify_due_autopay_charges,
+)
 from app.routers.autopay import AUTOPAY_GRACE_DAYS
 from app.routers.recommendations import compute_and_store_embedding
 
@@ -39,6 +42,17 @@ POLL_INTERVAL_SECONDS = 60
 # remember getting it when the charge lands.
 AUTOPAY_REMINDER_DAYS = 3
 AUTOPAY_REMINDER_POLL_SECONDS = 3600
+
+# UPI Autopay charging (the variable-mandate flow in
+# app/autopay_charging.py). Two passes, because a debit is two steps a
+# day apart: the notice goes out first, the money moves afterwards.
+#
+# Notifying hourly is plenty — the lead time is a whole day, so an hour
+# either way changes nothing. The debit pass runs four times an hour so
+# that a charge goes out soon after its due moment rather than sitting
+# until the next hour; it is a cheap query that usually finds nothing.
+AUTOPAY_NOTIFY_POLL_SECONDS = 3600
+AUTOPAY_DEBIT_POLL_SECONDS = 900
 
 
 def publish_due_scheduled_videos():
@@ -184,10 +198,27 @@ def start_scheduler():
         id="send_due_autopay_reminders",
         next_run_time=datetime.now(timezone.utc),
     )
+    # The two halves of a UPI Autopay renewal. Both run once at startup
+    # as well, so a container restarted inside someone's window still
+    # catches it rather than waiting out the whole interval.
+    _scheduler.add_job(
+        notify_due_autopay_charges, "interval",
+        seconds=AUTOPAY_NOTIFY_POLL_SECONDS,
+        id="notify_due_autopay_charges",
+        next_run_time=datetime.now(timezone.utc),
+    )
+    _scheduler.add_job(
+        debit_notified_autopay_charges, "interval",
+        seconds=AUTOPAY_DEBIT_POLL_SECONDS,
+        id="debit_notified_autopay_charges",
+        next_run_time=datetime.now(timezone.utc),
+    )
     _scheduler.start()
     logger.info(
-        "Scheduler started — video auto-publish every %ss, auto-renew reminders every %ss (%s days ahead)",
+        "Scheduler started — video auto-publish every %ss, auto-renew reminders every %ss "
+        "(%s days ahead), autopay notices every %ss, autopay debits every %ss",
         POLL_INTERVAL_SECONDS, AUTOPAY_REMINDER_POLL_SECONDS, AUTOPAY_REMINDER_DAYS,
+        AUTOPAY_NOTIFY_POLL_SECONDS, AUTOPAY_DEBIT_POLL_SECONDS,
     )
 
 
