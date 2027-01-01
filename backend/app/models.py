@@ -2388,3 +2388,280 @@ class DiscoveryHiddenItem(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     row_key = Column(String(20), nullable=False, index=True)
     item_key = Column(String(255), nullable=False)
+
+
+# ============================================================================
+# UPI Autopay, second generation — variable-amount mandates
+#
+# Added January 2027. Nothing above this line changed:
+# Base.metadata.create_all creates these tables on the next startup and
+# leaves every existing table exactly as it is.
+#
+# Why a new set of tables rather than columns on autopay_subscriptions:
+# that table is built around Razorpay SUBSCRIPTIONS, where Razorpay owns
+# the plan, the amount and the schedule. These tables are built around
+# Razorpay RECURRING PAYMENTS, where the customer approves a ceiling once
+# and WE decide what to charge and when. The two models do not overlap
+# enough to share a table, and create_all could not add the columns
+# anyway. autopay_subscriptions stays as the record of the old flow.
+# ============================================================================
+
+
+class UpiMandate(Base):
+    """One customer's standing permission to be debited — the thing the
+    customer approves in their UPI app, once.
+
+    `max_amount` is the ceiling they approved and is shown to them at that
+    moment. It can never be exceeded: a debit above it is rejected by the
+    bank, not by us. It is also fixed for the life of the mandate, so the
+    headroom chosen at signup (autopay_config.mandate_multiple) is a
+    permanent decision for that customer.
+
+    `razorpay_token_id` is what every later debit is raised against. Losing
+    it means losing the ability to charge that customer at all, so it is
+    written in the same transaction that confirms the authorisation.
+
+    status: "created" (order made, customer has not approved yet) |
+    "active" (approved, debitable) | "cancelled" (by us or by the customer
+    from their UPI app) | "expired" (past expire_at) | "rejected".
+    """
+    __tablename__ = "upi_mandates"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+
+    razorpay_customer_id = Column(String(100), nullable=True)
+    # Null until the customer approves. Unique so the same token can never
+    # be recorded twice by a racing webhook and verify call.
+    razorpay_token_id = Column(String(100), nullable=True, unique=True, index=True)
+    razorpay_auth_order_id = Column(String(100), nullable=False, index=True)
+    razorpay_auth_payment_id = Column(String(100), nullable=True)
+
+    # The approved ceiling, in rupees. Stored as money rather than paise to
+    # match every other amount in this file; the Razorpay call converts.
+    max_amount = Column(Numeric(10, 2), nullable=False)
+
+    # What was sent to Razorpay as the token frequency ("monthly",
+    # "yearly", ...). Kept verbatim because it cannot be changed later and
+    # it decides how often a debit is allowed.
+    frequency = Column(String(20), nullable=False, default="monthly")
+    # The same cadence in our own terms (1, 6, 12), so the scheduler never
+    # has to map Razorpay's vocabulary back to months.
+    cycle_months = Column(Integer, nullable=False, default=1)
+
+    status = Column(String(20), nullable=False, default="created")
+
+    created_at = Column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    registered_at = Column(DateTime(timezone=True), nullable=True)
+    expire_at = Column(DateTime(timezone=True), nullable=True)
+    cancelled_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class RecurringSubscription(Base):
+    """What a customer is currently signed up for, and when the next debit
+    is due. One row per live auto-renew.
+
+    Separate from upi_mandates because the two have different lifetimes: a
+    customer who switches from Contemporary to Heritage keeps the same
+    mandate (the new price is inside the ceiling they already approved) but
+    gets a new billing cycle. Separate from `subscriptions` because that
+    table is about ACCESS — what the player checks — and is written by the
+    one-time flow too.
+
+    `next_charge_at` is the single source of truth for the schedule. It is
+    stored in UTC like every other timestamp here, but it is always
+    COMPUTED in IST: the customer, the bank and the GST invoice all work on
+    Indian calendar days, and the server may not be in India.
+
+    `use_reward_points` is the customer's standing choice at checkout. With
+    it on, every charge is reduced by whatever points are left in their
+    balance (never below autopay_config.min_charge_amount) until they run
+    out; then full price resumes. They can turn it off from Manage Profile.
+
+    status: "active" | "cancelled" (no further debits; access runs to the
+    end of the period already paid for) | "halted" (too many failed
+    debits — needs the customer to act).
+    """
+    __tablename__ = "recurring_subscriptions"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    mandate_id = Column(UUID(as_uuid=True), ForeignKey("upi_mandates.id"), nullable=False, index=True)
+    # The ONE subscriptions row every renewal extends. Null until the first
+    # charge succeeds, exactly as autopay_subscriptions.subscription_id was.
+    subscription_id = Column(UUID(as_uuid=True), ForeignKey("subscriptions.id"), nullable=True)
+
+    # plan_id for finding everyone affected by a price change; plan_name
+    # kept alongside it because that is what subscriptions, payments and
+    # the access checks all speak.
+    plan_id = Column(UUID(as_uuid=True), ForeignKey("subscription_plans.id"), nullable=True, index=True)
+    plan_name = Column(String(50), nullable=False)
+    duration_label = Column(String(50), nullable=False)
+    screens = Column(Integer, nullable=False, default=1)
+
+    next_charge_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    use_reward_points = Column(Boolean, nullable=False, default=False)
+
+    status = Column(String(20), nullable=False, default="active", index=True)
+
+    created_at = Column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    cancelled_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class AutopayCharge(Base):
+    """One attempt to take money for one billing cycle.
+
+    This is the table that makes the scheduler safe to run every few
+    minutes. The unique constraint on (recurring_subscription_id,
+    scheduled_for) is the real guard: two workers that both decide a charge
+    is due will both try to insert, and the second one fails instead of
+    debiting the customer twice. The same trick as
+    autopay_renewal_reminders, for much higher stakes.
+
+    The amounts are written when the row is created, BEFORE the debit is
+    raised, because the customer is told the exact figure 24 hours ahead
+    and that figure must not move afterwards. A price change that lands in
+    between therefore applies from the NEXT cycle, not this one.
+
+    status: "scheduled" (row claimed, nothing sent yet) | "notified"
+    (pre-debit notice out) | "submitted" (debit raised with Razorpay) |
+    "captured" (money received) | "failed" | "skipped" (nothing to take,
+    e.g. the subscription was cancelled before the due date).
+    """
+    __tablename__ = "autopay_charges"
+    __table_args__ = (
+        UniqueConstraint("recurring_subscription_id", "scheduled_for",
+                         name="uq_autopay_charge_per_cycle"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    recurring_subscription_id = Column(
+        UUID(as_uuid=True), ForeignKey("recurring_subscriptions.id"), nullable=False, index=True
+    )
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+
+    # The cycle this charge is for — part of the key above, so the next
+    # cycle is always a different row.
+    scheduled_for = Column(DateTime(timezone=True), nullable=False, index=True)
+
+    base_amount = Column(Numeric(10, 2), nullable=False)
+    reward_points_used = Column(Integer, nullable=False, default=0)
+    tax_amount = Column(Numeric(10, 2), nullable=False, default=0)
+    total_amount = Column(Numeric(10, 2), nullable=False)
+
+    razorpay_order_id = Column(String(100), nullable=True)
+    razorpay_payment_id = Column(String(100), nullable=True, index=True)
+    # Written once the money is in, so invoices and the customer's payment
+    # history keep coming from the one table they always came from.
+    payment_id = Column(UUID(as_uuid=True), ForeignKey("payments.id"), nullable=True)
+
+    status = Column(String(20), nullable=False, default="scheduled", index=True)
+    attempt_no = Column(Integer, nullable=False, default=0)
+    last_error = Column(Text, nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    notified_at = Column(DateTime(timezone=True), nullable=True)
+    charged_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class AutopayConfig(Base):
+    """Single-row table holding the knobs for auto-renew, the same pattern
+    as tax_config: the admin edits the one row and the next charge picks it
+    up with no redeploy.
+
+    mandate_multiple is the only one that is permanent once used — it sets
+    the ceiling a customer approves, and that customer's ceiling never
+    changes afterwards. Editing it here only affects people who subscribe
+    from that moment on.
+    """
+    __tablename__ = "autopay_config"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+
+    # Ceiling = what the customer is buying x this. 2.5 on a Rs 99 plan
+    # shows the customer "up to Rs 250" in their UPI app and leaves room
+    # for future price rises without a fresh approval.
+    mandate_multiple = Column(Numeric(4, 2), nullable=False, default=Decimal("2.5"))
+    # Days of slack added to access so a charge that lands late, or is
+    # retried, never locks a paying customer out. Same meaning as
+    # AUTOPAY_GRACE_DAYS was in autopay.py.
+    grace_days = Column(Integer, nullable=False, default=3)
+    # How many days ahead our own "your renewal is coming" message goes.
+    reminder_days = Column(Integer, nullable=False, default=3)
+    # A debit is never raised for less than this. Reward points can bring a
+    # charge down to it but not below: a zero-rupee debit is not possible,
+    # and a cycle with no debit at all leaves the mandate unexercised.
+    min_charge_amount = Column(Numeric(10, 2), nullable=False, default=Decimal("1"))
+    # The pre-debit notice is mandatory 24 hours ahead, so the scheduler
+    # must start a cycle earlier than that. A couple of hours of margin
+    # covers a slow queue or a restart.
+    notify_hours_before = Column(Integer, nullable=False, default=26)
+    # How many times a failed debit is retried before the subscription is
+    # marked halted.
+    max_charge_attempts = Column(Integer, nullable=False, default=3)
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+    )
+
+
+class PlanPriceChange(Base):
+    """One row every time an admin changes a plan's price.
+
+    Exists for two reasons. First, the customer has to be told, and a
+    record of who was told about which change is what answers "I was never
+    informed" months later. Second, a price is money: knowing who changed
+    it, when, and how many people it hit is worth keeping even when nobody
+    asks.
+
+    The new price takes effect on each subscriber's NEXT charge — the
+    current cycle is already paid for and is never touched.
+    """
+    __tablename__ = "plan_price_changes"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    plan_id = Column(UUID(as_uuid=True), ForeignKey("subscription_plans.id"), nullable=False, index=True)
+    plan_name = Column(String(50), nullable=False)
+    admin_id = Column(UUID(as_uuid=True), nullable=True)
+
+    old_base_price = Column(Numeric(10, 2), nullable=False)
+    new_base_price = Column(Numeric(10, 2), nullable=False)
+    old_per_extra_screen = Column(Numeric(10, 2), nullable=False, default=0)
+    new_per_extra_screen = Column(Numeric(10, 2), nullable=False, default=0)
+
+    # Counted at the moment of the change and frozen, so the admin screen
+    # shows what was true then rather than recounting later.
+    affected_subscriber_count = Column(Integer, nullable=False, default=0)
+
+    changed_at = Column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    emails_started_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class PriceChangeNotice(Base):
+    """One row per "we told this person about this price change".
+
+    Its only job is to stop the same person being emailed twice when the
+    sender runs again — the same guard, for the same reason, as
+    autopay_renewal_reminders.
+    """
+    __tablename__ = "price_change_notices"
+    __table_args__ = (
+        UniqueConstraint("price_change_id", "user_id", name="uq_price_change_notice_per_user"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    price_change_id = Column(
+        UUID(as_uuid=True), ForeignKey("plan_price_changes.id"), nullable=False, index=True
+    )
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    sent_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
